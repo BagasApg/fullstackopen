@@ -27,4 +27,10 @@ usersRouter.post('/', async (request, response) => {
   response.status(201).json(savedUser)
 })
 
+usersRouter.delete('/', async (request, response) => {
+  await User.deleteMany()
+
+  response.send({ purge: 'purge' })
+})
+
 module.exports = usersRouter
