@@ -11,7 +11,6 @@ const Blog = require('../models/blog')
 
 const api = supertest(app)
 
-console.log(helper.initialBlogs)
 
 //
 
@@ -24,7 +23,6 @@ beforeEach(async () => {
 
 // exercise 4.8
 test('blogs returned in JSON format', async () => {
-  console.log('starting test...')
   await api
     .get('/api/blogs')
     .expect(200)
@@ -33,7 +31,6 @@ test('blogs returned in JSON format', async () => {
 
 test('blogs returned are in the correct amount', async () => {
   const response = await api.get('/api/blogs')
-  console.log(response.body)
   assert.strictEqual(response.body.length, helper.initialBlogs.length)
 })
 
@@ -173,7 +170,7 @@ describe('deletion of a blog post', () => {
   })
 })
 
-describe.only('updating a blog post likes', () => {
+describe('updating a blog post likes', () => {
   test('succeeds with statuscode 200 if id is valid', async () => {
     const blogsAtStart = await helper.blogsInDb()
     const blogToUpdate = blogsAtStart[0]
