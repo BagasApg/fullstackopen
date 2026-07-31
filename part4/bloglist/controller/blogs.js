@@ -4,14 +4,6 @@ const User = require('../models/user')
 
 const jwt = require('jsonwebtoken')
 
-const getTokenFrom = request => {
-  const authorization = request.get('authorization')
-  if (authorization && authorization.startsWith('Bearer ')) {
-    return authorization.replace('Bearer ', '')
-  }
-
-  return null
-}
 
 blogsRouter.get('/', async (request, response) => {
   const blogs = await Blog
@@ -29,14 +21,14 @@ blogsRouter.post('/', async (request, response) => {
     return response.status(400).json({ error: 'missing title or url!' })
   }
 
-  const tokenForm = getTokenFrom(request)
+  const tokenForm = request.token
   if (!tokenForm) {
     return response.status(401).json({
       error: 'token malformatted!'
     })
   }
 
-  const decodedToken = jwt.verify(getTokenFrom(request), process.env.SECRET)
+  const decodedToken = jwt.verify(request.token, process.env.SECRET)
   if (!decodedToken.id) {
     return response.status(401).json({
       error: 'token invalid'
