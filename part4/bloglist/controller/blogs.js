@@ -2,6 +2,17 @@ const blogsRouter = require('express').Router()
 const Blog = require('../models/blog')
 const User = require('../models/user')
 
+const jwt = require('jsonwebtoken')
+
+const getTokenFrom = request => {
+  const authorization = request.get('authorization')
+  if (authorization && authorization.startsWith('Bearer ')) {
+    return authorization.replace('Bearer ', '')
+  }
+
+  return null
+}
+
 blogsRouter.get('/', async (request, response) => {
   const blogs = await Blog
     .find({})
@@ -13,27 +24,40 @@ blogsRouter.get('/', async (request, response) => {
 
 blogsRouter.post('/', async (request, response) => {
   const body = request.body
+
   if (body.title === undefined || body.url === undefined) {
     return response.status(400).json({ error: 'missing title or url!' })
   }
 
-  const users = await User.find({})
+  const tokenForm = getTokenFrom(request)
+  if (!tokenForm) {
+    return response.status(401).json({
+      error: 'token malformatted!'
+    })
+  }
 
-  const firstUser = users[0]
+  const decodedToken = jwt.verify(getTokenFrom(request), process.env.SECRET)
+  if (!decodedToken.id) {
+    return response.status(401).json({
+      error: 'token invalid'
+    })
+  }
+
+  const user = await User.findById(decodedToken.id)
 
   const blog = new Blog({
     title: body.title,
     author: body.author,
     url: body.url,
     likes: body.likes,
-    user: firstUser._id
+    user: user._id
   })
 
   const savedBlog = await blog.save()
 
-  firstUser.blogs = firstUser.blogs.concat(savedBlog._id)
-  await firstUser.save()
-
+  user.blogs = user.blogs.concat(savedBlog._id)
+  await user.save()
+  // console.log(savedBlog)
   response.status(201).json(savedBlog)
 })
 

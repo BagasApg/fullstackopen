@@ -3,10 +3,12 @@ const { describe, test, beforeEach, after } = require('node:test')
 
 const mongoose = require('mongoose')
 const supertest = require('supertest')
+const jwt = require('jsonwebtoken')
 
 const app = require('../app')
 const helper = require('./test_helper')
 const bcrypt = require('bcrypt')
+
 const User = require('../models/user')
 
 const api = supertest(app)
@@ -29,16 +31,17 @@ beforeEach(async () => {
   await user.save()
 
 
+
 })
 
-test.only('get all users', async () => {
+test('get all users', async () => {
   const usersAtStart = await api.get('/api/users')
     .expect(200)
     .expect('Content-Type', /application\/json/)
   assert.strictEqual(usersAtStart.body.length, helper.initialUsers.length)
 })
 
-test.only('a valid user can be added with 201 statuscode', async () => {
+test('a valid user can be added with 201 statuscode', async () => {
   const usersAtStart = await helper.usersInDb()
 
   const newUser = {
@@ -61,7 +64,7 @@ test.only('a valid user can be added with 201 statuscode', async () => {
 
 })
 
-describe.only('username validation', () => {
+describe('username validation', () => {
   test('if missing', async () => {
     const usersAtStart = await helper.usersInDb()
     const newUser = {
@@ -70,7 +73,6 @@ describe.only('username validation', () => {
       password: '14121'
     }
 
-    console.log(usersAtStart, newUser)
 
 
     await api
@@ -134,7 +136,7 @@ describe.only('username validation', () => {
   })
 })
 
-describe.only('password validation', () => {
+describe('password validation', () => {
   test('if missing', async () => {
     const usersAtStart = await helper.usersInDb()
 
@@ -177,6 +179,61 @@ describe.only('password validation', () => {
     assert(!usernames.includes(newUser.username))
   })
 })
+
+// Auth with jwt
+describe('login', () => {
+
+  test('a valid login user is given back token', async () => {
+    const user = {
+      username: 'sakutanlaz',
+      password: 'Sakuta111'
+    }
+
+    const response = await api
+      .post('/api/login')
+      .send(user)
+      .expect(200)
+      .expect('Content-Type', /application\/json/)
+    assert(response.body.token)
+  })
+
+  describe('an invalid login user is rejected with 401 and not given token', () => {
+
+    test('wrong password', async () => {
+
+      const user = {
+        username: 'sakutanlaz',
+        password: 'Sakuta123'
+      }
+
+      const response = await api
+        .post('/api/login')
+        .send(user)
+        .expect(401)
+
+      assert(!response.body.token)
+    })
+
+
+    test('username not found', async () => {
+
+      const user = {
+        username: 'sakutanlazs',
+        password: 'Sakuta111'
+      }
+
+      const response = await api
+        .post('/api/login')
+        .send(user)
+        .expect(401)
+
+      assert(!response.body.token)
+    })
+  })
+
+
+})
+
 
 after(async () => {
   await mongoose.connection.close()

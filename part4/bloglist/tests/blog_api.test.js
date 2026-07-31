@@ -3,6 +3,7 @@ const { describe, test, after, beforeEach } = require('node:test')
 
 const mongoose = require('mongoose')
 const supertest = require('supertest')
+const jwt = require('jsonwebtoken')
 
 const app = require('../app')
 const helper = require('./test_helper')
@@ -11,6 +12,7 @@ const Blog = require('../models/blog')
 
 const api = supertest(app)
 
+console.log(helper.initialBlogs)
 
 //
 
@@ -23,6 +25,7 @@ beforeEach(async () => {
 
 // exercise 4.8
 test('blogs returned in JSON format', async () => {
+  console.log('starting test...')
   await api
     .get('/api/blogs')
     .expect(200)
@@ -31,6 +34,7 @@ test('blogs returned in JSON format', async () => {
 
 test('blogs returned are in the correct amount', async () => {
   const response = await api.get('/api/blogs')
+  console.log(response.body)
   assert.strictEqual(response.body.length, helper.initialBlogs.length)
 })
 
@@ -187,6 +191,109 @@ describe('updating a blog post likes', () => {
     assert.strictEqual(blogsAtEnd.length, blogsAtStart.length)
 
     assert.strictEqual(blogsAtEnd[0].likes, blogToUpdate.likes)
+  })
+})
+
+
+describe('auth', () => {
+  describe('blog creation', () => {
+    test.only('blog creation request with valid authorization bearer token is added', async () => {
+      const blogsAtStart = await helper.blogsInDb()
+
+      // Login first to get token 
+      const user = {
+        username: 'nilouasaaz',
+        password: 'Nilou111'
+      }
+
+      const response = await api
+        .post('/api/login')
+        .send(user)
+
+        .expect(200)
+        .expect('Content-Type', /application\/json/)
+
+      const token = response.body.token
+
+      // Trying to create
+      const blog = {
+        title: 'I love Nilou',
+        author: 'Sakuta',
+        url: 'noway.com',
+        likes: 55
+      }
+
+      await api
+        .post('/api/blogs')
+        .set('Authorization', `Bearer ${token}`)
+        .send(blog)
+
+        .expect(201)
+        .expect('Content-Type', /application\/json/)
+
+      const blogsAtEnd = await helper.blogsInDb()
+      assert.strictEqual(blogsAtEnd.length, blogsAtStart.length + 1)
+
+      console.log(blogsAtEnd)
+      const titles = blogsAtEnd.map(b => b.title)
+      assert(titles.includes(blog.title))
+    })
+
+    test.only('blog creation request with INVALID authorization bearer token is NOT added', async () => {
+
+      const blogsAtStart = await helper.blogsInDb()
+
+      // Trying to create
+      const blog = {
+        title: 'I love Nilou',
+        author: 'Sakuta',
+        url: 'noway.com',
+        likes: 55
+      }
+
+      const invalidToken = jwt.sign({
+        username: 'xd',
+      }, process.env.SECRET)
+
+      await api
+        .post('/api/blogs')
+        .set('Authorization', `Bearer ${invalidToken}`)
+        .send(blog)
+
+        .expect(401)
+      const blogsAtEnd = await helper.blogsInDb()
+      assert.strictEqual(blogsAtEnd.length, blogsAtStart.length)
+
+      const titles = blogsAtEnd.map(b => b.title)
+      assert(!titles.includes(blog.title))
+    })
+
+    test.only('blog creation request with NO authorization bearer token is NOT added', async () => {
+
+      const blogsAtStart = await helper.blogsInDb()
+
+      // Trying to create
+      const blog = {
+        title: 'I love Nilou',
+        author: 'Sakuta',
+        url: 'noway.com',
+        likes: 55
+      }
+
+
+      await api
+        .post('/api/blogs')
+        .send(blog)
+
+        .expect(401)
+      const blogsAtEnd = await helper.blogsInDb()
+      assert.strictEqual(blogsAtEnd.length, blogsAtStart.length)
+
+      const titles = blogsAtEnd.map(b => b.title)
+      assert(!titles.includes(blog.title))
+    })
+
+
   })
 })
 
