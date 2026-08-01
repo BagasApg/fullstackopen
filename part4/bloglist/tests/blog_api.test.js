@@ -4,11 +4,13 @@ const { describe, test, after, beforeEach } = require('node:test')
 const mongoose = require('mongoose')
 const supertest = require('supertest')
 const jwt = require('jsonwebtoken')
+const bcrypt = require('bcrypt')
 
 const app = require('../app')
 const helper = require('./test_helper')
 
 const Blog = require('../models/blog')
+const User = require('../models/user')
 
 const api = supertest(app)
 
@@ -17,6 +19,22 @@ console.log(helper.initialBlogs)
 //
 
 beforeEach(async () => {
+  await User.deleteMany({})
+
+  var { name, username, password } = helper.initialUsers[0]
+  var passwordHash = await bcrypt.hash(password, 10)
+  var user = new User({
+    name, username, passwordHash
+  })
+  await user.save()
+
+  var { name, username, password } = helper.initialUsers[1]
+  passwordHash = await bcrypt.hash(password, 10)
+  user = new User({
+    name, username, passwordHash
+  })
+  await user.save()
+
   await Blog.deleteMany({})
 
   await Blog.insertMany(helper.initialBlogs)
@@ -24,7 +42,7 @@ beforeEach(async () => {
 })
 
 // exercise 4.8
-test('blogs returned in JSON format', async () => {
+test.only('blogs returned in JSON format', async () => {
   console.log('starting test...')
   await api
     .get('/api/blogs')
@@ -32,14 +50,14 @@ test('blogs returned in JSON format', async () => {
     .expect('Content-Type', /application\/json/)
 })
 
-test('blogs returned are in the correct amount', async () => {
+test.only('blogs returned are in the correct amount', async () => {
   const response = await api.get('/api/blogs')
   console.log(response.body)
   assert.strictEqual(response.body.length, helper.initialBlogs.length)
 })
 
 // exercise 4.9
-test('blogs returned have the id property instead of _id', async () => {
+test.only('blogs returned have the id property instead of _id', async () => {
   const response = await api.get('/api/blogs')
 
   const allHaveId = response.body.every(blog => blog.id !== undefined && blog._id === undefined)
@@ -195,7 +213,7 @@ describe('updating a blog post likes', () => {
 })
 
 
-describe('auth', () => {
+describe.only('auth', () => {
   describe('blog creation', () => {
     test('blog creation request with valid authorization bearer token is added', async () => {
       const blogsAtStart = await helper.blogsInDb()
@@ -297,8 +315,8 @@ describe('auth', () => {
   })
 })
 
-describe.only('blog deletion', () => {
-  test('with the CORRECT user', async () => {
+describe('blog deletion', () => {
+  test.only('with the CORRECT user', async () => {
     const blogsAtStart = await helper.blogsInDb()
 
     // Login first to get token 
@@ -355,7 +373,7 @@ describe.only('blog deletion', () => {
     assert(!titles.includes(newBlog.title))
   })
 
-  test('with the INCORRECT user', async () => {
+  test.only('with the INCORRECT user', async () => {
     const blogsAtStart = await helper.blogsInDb()
 
     // Login first to get token 
@@ -363,13 +381,13 @@ describe.only('blog deletion', () => {
       username: 'nilouasaaz',
       password: 'Nilou111'
     }
-
     const response = await api
       .post('/api/login')
       .send(user)
 
       .expect(200)
       .expect('Content-Type', /application\/json/)
+
 
     let token = response.body.token
 
