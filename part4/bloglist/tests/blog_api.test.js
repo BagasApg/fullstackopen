@@ -197,7 +197,7 @@ describe('updating a blog post likes', () => {
 
 describe('auth', () => {
   describe('blog creation', () => {
-    test.only('blog creation request with valid authorization bearer token is added', async () => {
+    test('blog creation request with valid authorization bearer token is added', async () => {
       const blogsAtStart = await helper.blogsInDb()
 
       // Login first to get token 
@@ -239,7 +239,7 @@ describe('auth', () => {
       assert(titles.includes(blog.title))
     })
 
-    test.only('blog creation request with INVALID authorization bearer token is NOT added', async () => {
+    test('blog creation request with INVALID authorization bearer token is NOT added', async () => {
 
       const blogsAtStart = await helper.blogsInDb()
 
@@ -268,7 +268,7 @@ describe('auth', () => {
       assert(!titles.includes(blog.title))
     })
 
-    test.only('blog creation request with NO authorization bearer token is NOT added', async () => {
+    test('blog creation request with NO authorization bearer token is NOT added', async () => {
 
       const blogsAtStart = await helper.blogsInDb()
 
@@ -294,6 +294,137 @@ describe('auth', () => {
     })
 
 
+  })
+})
+
+describe.only('blog deletion', () => {
+  test('with the CORRECT user', async () => {
+    const blogsAtStart = await helper.blogsInDb()
+
+    // Login first to get token 
+    const user = {
+      username: 'nilouasaaz',
+      password: 'Nilou111'
+    }
+
+    const response = await api
+      .post('/api/login')
+      .send(user)
+
+      .expect(200)
+      .expect('Content-Type', /application\/json/)
+
+    const token = response.body.token
+
+    // Create a blog
+    const newBlog = {
+      title: 'This is controversial',
+      author: 'Coe Deeng',
+      url: 'contro.com',
+      likes: 11
+    }
+
+    const savedBlog = await api
+      .post('/api/blogs')
+      .set('Authorization', `Bearer ${token}`)
+      .send(newBlog)
+      .expect(201)
+      .expect('Content-Type', /application\/json/)
+
+    let blogsAtEnd = await helper.blogsInDb()
+    // [CHECK] Check if really added
+    assert.strictEqual(blogsAtEnd.length, blogsAtStart.length + 1)
+
+    // [CHECK] Check if really added
+    let titles = blogsAtEnd.map(blog => blog.title)
+    assert(titles.includes(newBlog.title))
+
+    // Now delete the said blog
+    await api
+      .delete(`/api/blogs/${savedBlog.body.id}`)
+      .set('Authorization', `Bearer ${token}`)
+
+      .expect(204)
+
+    blogsAtEnd = await helper.blogsInDb()
+    // [CHECK] Check if really deleted
+    assert.strictEqual(blogsAtEnd.length, blogsAtStart.length)
+
+    // [CHECK] Check if really deleted
+    titles = blogsAtEnd.map(blog => blog.title)
+    assert(!titles.includes(newBlog.title))
+  })
+
+  test('with the INCORRECT user', async () => {
+    const blogsAtStart = await helper.blogsInDb()
+
+    // Login first to get token 
+    const user = {
+      username: 'nilouasaaz',
+      password: 'Nilou111'
+    }
+
+    const response = await api
+      .post('/api/login')
+      .send(user)
+
+      .expect(200)
+      .expect('Content-Type', /application\/json/)
+
+    let token = response.body.token
+
+    // Create a blog
+    const newBlog = {
+      title: 'This is controversial',
+      author: 'Coe Deeng',
+      url: 'contro.com',
+      likes: 11
+    }
+
+    const savedBlog = await api
+      .post('/api/blogs')
+      .set('Authorization', `Bearer ${token}`)
+      .send(newBlog)
+      .expect(201)
+      .expect('Content-Type', /application\/json/)
+
+    let blogsAtEnd = await helper.blogsInDb()
+    // [CHECK] Check if really added
+    assert.strictEqual(blogsAtEnd.length, blogsAtStart.length + 1)
+
+    // [CHECK] Check if really added
+    let titles = blogsAtEnd.map(blog => blog.title)
+    assert(titles.includes(newBlog.title))
+
+    // Login as another user
+
+    const anotherUser = {
+      username: 'sakutanlaz',
+      password: 'Sakuta111'
+    }
+
+    const anotherResponse = await api
+      .post('/api/login')
+      .send(anotherUser)
+
+      .expect(200)
+
+    token = anotherResponse.body.token
+
+    // Now delete the said blog
+    await api
+      .delete(`/api/blogs/${savedBlog.body.id}`)
+      .set('Authorization', `Bearer ${token}`)
+
+      .expect(403)
+
+    blogsAtEnd = await helper.blogsInDb()
+    // [CHECK] Check if really NOT deleted
+    assert.strictEqual(blogsAtEnd.length, blogsAtStart.length + 1)
+
+    // [CHECK] Check if really NOT deleted
+    titles = blogsAtEnd.map(blog => blog.title)
+    assert(titles.includes(newBlog.title))
   })
 })
 
