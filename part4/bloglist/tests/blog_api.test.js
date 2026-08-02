@@ -66,7 +66,20 @@ test.only('blogs returned have the id property instead of _id', async () => {
 })
 
 // exercise 4.10
-test('new blog can be successfully added', async () => {
+test.only('new blog can be successfully added', async () => {
+  // Login
+  const user = {
+    username: 'sakutanlaz',
+    password: 'Sakuta111'
+  }
+
+  const loginResponse = await api
+    .post('/api/login')
+    .send(user)
+
+    .expect(200)
+    .expect('Content-Type', /application\/json/)
+
   const newBlog = {
     title: 'Erat vel, malesuada, pulvinar odio bibendum pulvinar ut in amet euismod vestibulum. Fermentum et.',
     author: 'Azure',
@@ -76,7 +89,9 @@ test('new blog can be successfully added', async () => {
 
   await api
     .post('/api/blogs')
+    .set('Authorization', `Bearer ${loginResponse.body.token}`)
     .send(newBlog)
+
     .expect(201)
     .expect('Content-Type', /application\/json/)
 
@@ -100,7 +115,45 @@ test('new blog can be successfully added', async () => {
 
 })
 
-test('blog with likes property missing can still be added with the likes set 0 as default', async () => {
+test.only('blog added with no token sent is NOT added', async () => {
+
+  const newBlog = {
+    title: 'Erat vel, malesuada, pulvinar odio bibendum pulvinar ut in amet euismod vestibulum. Fermentum et.',
+    author: 'Azure',
+    url: 'erat.sum.com',
+    likes: 23
+  }
+
+  await api
+    .post('/api/blogs')
+    .send(newBlog)
+
+    .expect(401)
+
+  // to check if blogs amount is NOT changed
+  const blogsAtEnd = await helper.blogsInDb()
+  assert.strictEqual(blogsAtEnd.length, helper.initialBlogs.length)
+
+  // to check if added blog is really NOT there
+  const contents = blogsAtEnd.map(blog => blog.title)
+  assert(!contents.includes(newBlog.title))
+
+})
+
+test.only('blog with likes property missing can still be added with the likes set 0 as default', async () => {
+  // Login
+  const user = {
+    username: 'sakutanlaz',
+    password: 'Sakuta111'
+  }
+
+  const loginResponse = await api
+    .post('/api/login')
+    .send(user)
+
+    .expect(200)
+    .expect('Content-Type', /application\/json/)
+
   const newBlog = {
     title: 'Erat vel, malesuada, pulvinar odio bibendum pulvinar ut in amet euismod vestibulum. Fermentum et.',
     author: 'Azure',
@@ -109,11 +162,10 @@ test('blog with likes property missing can still be added with the likes set 0 a
 
   await api
     .post('/api/blogs')
+    .set('Authorization', `Bearer ${loginResponse.body.token}`)
     .send(newBlog)
     .expect(201)
     .expect('Content-Type', /application\/json/)
-
-
 
   // to check if blogs amount is changed
   const blogsAtEnd = await helper.blogsInDb()
@@ -128,8 +180,21 @@ test('blog with likes property missing can still be added with the likes set 0 a
 
 })
 
-describe('blog with title or url property missing can not be added', () => {
+describe.only('blog with title or url property missing can not be added', () => {
   test('with no title', async () => {
+    // Login
+    const user = {
+      username: 'sakutanlaz',
+      password: 'Sakuta111'
+    }
+
+    const loginResponse = await api
+      .post('/api/login')
+      .send(user)
+
+      .expect(200)
+      .expect('Content-Type', /application\/json/)
+
     const newNoTitle = {
       author: 'Azure',
       url: 'erat.sum.com',
@@ -138,6 +203,7 @@ describe('blog with title or url property missing can not be added', () => {
 
     await api
       .post('/api/blogs')
+      .set('Authorization', `Bearer ${loginResponse.body.token}`)
       .send(newNoTitle)
       .expect(400)
       .expect('Content-Type', /application\/json/)
@@ -152,6 +218,19 @@ describe('blog with title or url property missing can not be added', () => {
 
   test('with no url', async () => {
 
+    // Login
+    const user = {
+      username: 'sakutanlaz',
+      password: 'Sakuta111'
+    }
+
+    const loginResponse = await api
+      .post('/api/login')
+      .send(user)
+
+      .expect(200)
+      .expect('Content-Type', /application\/json/)
+
     const newNoUrl = {
       title: 'Erat vel, malesuada, pulvinar odio bibendum pulvinar ut in amet euismod vestibulum. Fermentum et.',
       author: 'Azure',
@@ -160,6 +239,7 @@ describe('blog with title or url property missing can not be added', () => {
 
     await api
       .post('/api/blogs')
+      .set('Authorization', `Bearer ${loginResponse.body.token}`)
       .send(newNoUrl)
       .expect(400)
       .expect('Content-Type', /application\/json/)
@@ -213,7 +293,7 @@ describe('updating a blog post likes', () => {
 })
 
 
-describe.only('auth', () => {
+describe('auth', () => {
   describe('blog creation', () => {
     test('blog creation request with valid authorization bearer token is added', async () => {
       const blogsAtStart = await helper.blogsInDb()
@@ -316,7 +396,7 @@ describe.only('auth', () => {
 })
 
 describe('blog deletion', () => {
-  test.only('with the CORRECT user', async () => {
+  test('with the CORRECT user', async () => {
     const blogsAtStart = await helper.blogsInDb()
 
     // Login first to get token 
@@ -373,7 +453,7 @@ describe('blog deletion', () => {
     assert(!titles.includes(newBlog.title))
   })
 
-  test.only('with the INCORRECT user', async () => {
+  test('with the INCORRECT user', async () => {
     const blogsAtStart = await helper.blogsInDb()
 
     // Login first to get token 
