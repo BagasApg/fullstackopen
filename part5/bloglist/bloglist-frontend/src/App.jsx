@@ -11,6 +11,10 @@ const App = () => {
   const [password, setPassword] = useState([])
   const [user, setUser] = useState(null)
 
+  const [title, setTitle] = useState('')
+  const [author, setAuthor] = useState('')
+  const [url, setUrl] = useState('')
+
   useEffect(() => {
     blogService.getAll().then(blogs =>
       setBlogs(blogs)
@@ -24,6 +28,7 @@ const App = () => {
       const user = JSON.parse(loggedUserJSON)
 
       setUser(user)
+      blogService.setToken(user.token)
     }
   }, [])
 
@@ -36,7 +41,7 @@ const App = () => {
       window.localStorage.setItem(
         'loggedBlogAppUser', JSON.stringify(user)
       )
-
+      blogService.setToken(user.token)
       setUser(user)
       setUsername('')
       setPassword('')
@@ -58,6 +63,25 @@ const App = () => {
     } catch {
       console.log('you are logged out...?')
     }
+  }
+
+  const handleBlogCreate = async (event) => {
+    event.preventDefault()
+
+    const newBlog = {
+      title,
+      author,
+      url
+    }
+
+    const returnedBlog = await blogService
+      .create(newBlog)
+
+    setBlogs(blogs.concat(returnedBlog))
+
+    setTitle('')
+    setAuthor('')
+    setUrl('')
   }
 
   const loginForm = () => (
@@ -84,11 +108,38 @@ const App = () => {
     </div>
   )
 
+  const createForm = () => (
+    <div>
+      <form onSubmit={handleBlogCreate}>
+        <div>
+          <label for="title">
+            title:
+            <input type="text" name="title" value={title} onChange={({ target }) => setTitle(target.value)} />
+          </label>
+        </div>
+        <div>
+          <label for="author">
+            author:
+            <input type="text" name="title" value={author} onChange={({ target }) => setAuthor(target.value)} />
+          </label>
+        </div>
+        <div>
+          <label for="url">
+            url:
+            <input type="text" name="title" value={url} onChange={({ target }) => setUrl(target.value)} />
+          </label>
+        </div>
+        <button type="submit">create</button>
+      </form>
+    </div>
+  )
+
   const blogList = () => (
     <div>
 
       <h2>blogs</h2>
-      <p>{user.name} logged in</p> <button onClick={handleLogout}>logout</button>
+      <p>{user.name} logged in <button onClick={handleLogout}>logout</button> </p>
+      {createForm()}
       {blogs.map(blog => (<Blog key={blog.id} blog={blog} />))}
     </div>
   )
