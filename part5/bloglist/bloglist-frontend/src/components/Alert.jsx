@@ -1,12 +1,13 @@
 
-const Alert = ({ type, message }) => {
-  if (message === null) {
+const Alert = ({ alert }) => {
+  if (alert === null || alert.message === null) {
     return null
   }
+  console.log(alert)
 
   return (
-    <div className={type}>
-      {message}
+    <div className={alert.type}>
+      {alert.message}
     </div>
   )
 }

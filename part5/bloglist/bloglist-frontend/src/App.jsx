@@ -6,6 +6,8 @@ import Alert from './components/Alert'
 import blogService from './services/blogs'
 import loginService from './services/login'
 
+import './style.css'
+
 const App = () => {
   const [blogs, setBlogs] = useState([])
 
@@ -36,6 +38,18 @@ const App = () => {
     }
   }, [])
 
+  const callAlert = (type, message, timeout) => {
+    setAlert({
+      type,
+      message
+    })
+    console.log('halo')
+    setTimeout(() => {
+      setAlert(null)
+      console.log('don')
+    }, timeout)
+  }
+
   const handleLogin = async (event) => {
     event.preventDefault()
 
@@ -51,7 +65,7 @@ const App = () => {
       setPassword('')
       console.log('logged!')
     } catch {
-      console.log('something went wrong...')
+      callAlert('danger', 'wrong username or password', 5000)
     }
   }
 
@@ -83,14 +97,18 @@ const App = () => {
 
     setBlogs(blogs.concat(returnedBlog))
 
+    callAlert('success', `Blog with title of '${title}' by ${author} added!`, 5000)
+
     setTitle('')
     setAuthor('')
     setUrl('')
+
   }
 
   const loginForm = () => (
     <div>
       <h2>log in to application</h2>
+      <Alert alert={alert}></Alert>
       <form onSubmit={handleLogin}>
         <div>
           <label for="username">
@@ -142,7 +160,7 @@ const App = () => {
     <div>
 
       <h2>blogs</h2>
-      <Notification ></Notification>
+      <Alert alert={alert}></Alert>
       <p>{user.name} logged in <button onClick={handleLogout}>logout</button> </p>
       {createForm()}
       {blogs.map(blog => (<Blog key={blog.id} blog={blog} />))}
