@@ -1,22 +1,26 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import noteService from './services/notes.js'
 import loginService from './services/login'
+
+import Togglable from './components/Toggleable.jsx'
+import LoginForm from './components/LoginForm.jsx'
+import NoteForm from './components/NoteForm.jsx'
 import Note from './components/Note'
 import Notification from './components/Notification'
 import Footer from './components/Footer'
 
 import './index.css'
 
-
 const App = () => {
   const [notes, setNotes] = useState([])
-  const [newNote, setNewNote] = useState()
   const [showAll, setShowAll] = useState(true)
   const [errorMessage, setErrorMessage] = useState(null)
 
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [user, setUser] = useState(null)
+
+  const noteFormRef = useRef()
 
   useEffect(() => {
     console.log("effect")
@@ -40,25 +44,16 @@ const App = () => {
     }
   }, [])
 
-  const addNote = (event) => {
-    event.preventDefault();
-    const newNoteObject = {
-      content: newNote,
-      important: Math.random() < 0.5,
-    }
-
+  const addNote = (noteObject) => {
+    noteFormRef.current.toggleVisibility()
     noteService
-      .create(newNoteObject)
+      .create(noteObject)
       .then(returnedNote => {
         setNotes(notes.concat(returnedNote))
         setNewNote('')
       })
   }
 
-  const handleNoteChange = (event) => {
-    console.log(event.target.value)
-    setNewNote(event.target.value)
-  }
 
   const toggleImportanceOf = (id) => () => {
     const note = notes.find(n => n.id === id)
@@ -104,31 +99,22 @@ const App = () => {
   }
 
   const loginForm = () => (
-    <form onSubmit={handleLogin}>
-      <div>
-        <label for="">
-          username
-          <input type="text" name="" value={username} onChange={({ target }) => setUsername(target.value)} />
-        </label>
-      </div>
-      <div>
-        <label for="">
-          password
-          <input type="text" name="" value={password} onChange={({ target }) => setPassword(target.value)} />
-        </label>
-      </div>
+    <Togglable buttonLabel="log in">
 
-      <button type="submit">login</button>
-
-    </form>
+      <LoginForm
+        username={username}
+        password={password}
+        handleUsernameChange={({ target }) => setUsername(target.value)}
+        handlePasswordChange={({ target }) => setPassword(target.value)}
+        handleLogin={handleLogin}
+      ></LoginForm>
+    </Togglable>
   )
 
   const noteForm = () => (
-    <form onSubmit={addNote}>
-      <input onChange={handleNoteChange} />
-      <button type='submit'>save</button>
-
-    </form>
+    <Togglable buttonLabel="new note" ref={noteFormRef}>
+      <NoteForm createNote={addNote} />
+    </Togglable>
   )
 
   return (
