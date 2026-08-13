@@ -9,7 +9,7 @@ const CreateForm = ({ createBlog }) => {
   const addBlog = (event) => {
     event.preventDefault()
 
-    createNote({
+    createBlog({
       title, author, url
     })
 
