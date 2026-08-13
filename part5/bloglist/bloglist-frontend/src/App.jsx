@@ -19,10 +19,6 @@ const App = () => {
   const [password, setPassword] = useState([])
   const [user, setUser] = useState(null)
 
-  const [title, setTitle] = useState('')
-  const [author, setAuthor] = useState('')
-  const [url, setUrl] = useState('')
-
   const [alert, setAlert] = useState(null)
 
   const noteFromRef = useRef()
@@ -89,9 +85,7 @@ const App = () => {
     }
   }
 
-  const handleBlogCreate = async (event) => {
-    event.preventDefault()
-
+  const handleBlogCreate = async ({ title, author, url }) => {
     noteFromRef.current.toggleVisibility()
 
     const newBlog = {
@@ -106,10 +100,6 @@ const App = () => {
     setBlogs(blogs.concat(returnedBlog))
 
     callAlert('success', `Blog with title of '${title}' by ${author} added!`, 5000)
-
-    setTitle('')
-    setAuthor('')
-    setUrl('')
 
   }
 
@@ -127,15 +117,7 @@ const App = () => {
   const createForm = () => (
     <Togglable ref={noteFromRef} buttonLabel='New Blog'>
       <CreateForm
-        handleSubmit={handleBlogCreate}
-
-        handleTitleChange={({ target }) => setTitle(target.value)}
-        handleAuthorChange={({ target }) => setAuthor(target.value)}
-        handleUrlChange={({ target }) => setUrl(target.value)}
-        title={title} author={author} url={url}
-      >
-
-      </CreateForm>
+        createBlog={handleBlogCreate} />
     </Togglable>
   )
 
