@@ -12,6 +12,7 @@ import LoginForm from './components/LoginForm'
 import CreateForm from './components/CreateForm'
 
 import './style.css'
+
 const App = () => {
   const [blogs, setBlogs] = useState([])
 
@@ -21,7 +22,9 @@ const App = () => {
 
   const [alert, setAlert] = useState(null)
 
-  const noteFromRef = useRef()
+  const [currentSelected, setCurrentSelected] = useState(null)
+
+  const noteFormRef = useRef()
 
   useEffect(() => {
     blogService.getAll().then(blogs =>
@@ -39,6 +42,15 @@ const App = () => {
       blogService.setToken(user.token)
     }
   }, [])
+
+  const switchSelectedBlog = (i) => {
+    if (currentSelected === i) {
+      return setCurrentSelected(null)
+    }
+
+    setCurrentSelected(i)
+
+  }
 
   const callAlert = (type, message, timeout) => {
     setAlert({
@@ -86,7 +98,7 @@ const App = () => {
   }
 
   const handleBlogCreate = async ({ title, author, url }) => {
-    noteFromRef.current.toggleVisibility()
+    noteFormRef.current.toggleVisibility()
 
     const newBlog = {
       title,
@@ -94,8 +106,10 @@ const App = () => {
       url
     }
 
-    const returnedBlog = await blogService
+    let returnedBlog = await blogService
       .create(newBlog)
+
+    returnedBlog.user = user
 
     setBlogs(blogs.concat(returnedBlog))
 
@@ -115,7 +129,7 @@ const App = () => {
   )
 
   const createForm = () => (
-    <Togglable ref={noteFromRef} buttonLabel='New Blog'>
+    <Togglable ref={noteFormRef} buttonLabel='New Blog'>
       <CreateForm
         createBlog={handleBlogCreate} />
     </Togglable>
@@ -127,7 +141,7 @@ const App = () => {
       <h2>blogs</h2>
       <p>{user.name} logged in <button onClick={handleLogout}>logout</button> </p>
       {createForm()}
-      {blogs.map(blog => (<Blog key={blog.id} blog={blog} />))}
+      {blogs.map((blog, i) => (<Blog handleSelected={switchSelectedBlog} selected={currentSelected} iteration={i} key={blog.id} blog={blog} />))}
     </div>
   )
 

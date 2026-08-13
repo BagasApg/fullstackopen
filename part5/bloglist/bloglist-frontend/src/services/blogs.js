@@ -1,6 +1,10 @@
 import axios from 'axios'
 const baseUrl = '/api/blogs'
 
+const api = axios.create({
+  timeout: 60000
+})
+
 let token = null
 
 const setToken = newToken => {
@@ -8,7 +12,7 @@ const setToken = newToken => {
 }
 
 const getAll = () => {
-  const request = axios.get(baseUrl)
+  const request = api.get(baseUrl)
   return request.then(response => response.data)
 }
 
@@ -17,7 +21,7 @@ const create = async newBlog => {
     headers: { Authorization: token }
   }
 
-  const response = await axios.post(baseUrl, newBlog, config)
+  const response = await api.post(baseUrl, newBlog, config)
   return response.data
 }
 
