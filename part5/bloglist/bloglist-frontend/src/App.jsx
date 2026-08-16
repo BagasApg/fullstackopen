@@ -97,6 +97,22 @@ const App = () => {
     }
   }
 
+  const handleLike = async (blog) => {
+    const { id, user, title, author, url, likes } = blog
+
+    const updatedBlog = {
+      title, author, url,
+      user: user.id,
+      likes: likes + 1,
+    }
+
+    console.log(updatedBlog)
+    const returnedBlog = await blogService
+      .update(id, updatedBlog)
+
+    setBlogs(blogs.map(blog => blog.id === id ? returnedBlog : blog))
+  }
+
   const handleBlogCreate = async ({ title, author, url }) => {
     noteFormRef.current.toggleVisibility()
 
@@ -141,7 +157,7 @@ const App = () => {
       <h2>blogs</h2>
       <p>{user.name} logged in <button onClick={handleLogout}>logout</button> </p>
       {createForm()}
-      {blogs.map((blog, i) => (<Blog handleSelected={switchSelectedBlog} selected={currentSelected} iteration={i} key={blog.id} blog={blog} />))}
+      {blogs.map((blog, i) => (<Blog handleLike={() => handleLike(blog)} handleSelected={switchSelectedBlog} selected={currentSelected} iteration={i} key={blog.id} blog={blog} />))}
     </div>
   )
 

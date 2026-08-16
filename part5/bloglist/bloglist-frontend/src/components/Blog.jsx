@@ -1,6 +1,4 @@
-import { useState } from 'react'
-
-const Blog = ({ blog, iteration, selected, handleSelected }) => {
+const Blog = ({ blog, iteration, selected, handleSelected, handleLike }) => {
 
   const hidden = { display: selected === iteration ? '' : 'none' }
   const shown = { display: selected === iteration ? 'none' : '' }
@@ -26,7 +24,7 @@ const Blog = ({ blog, iteration, selected, handleSelected }) => {
         </div>
         <div>
           likes {blog.likes}
-          <button>Like</button>
+          <button onClick={handleLike}>Like</button>
         </div>
         <div>
           {blog.user.name}

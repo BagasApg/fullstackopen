@@ -25,7 +25,14 @@ const create = async newBlog => {
   return response.data
 }
 
+const update = async (id, updatedBlog) => {
+  const response = await api.put(`${baseUrl}/${id}`, updatedBlog)
+  console.log(response)
+
+  return response.data
+}
+
 export default {
   setToken,
-  getAll, create
+  getAll, create, update
 }
