@@ -27,7 +27,6 @@ const create = async newBlog => {
 
 const update = async (id, updatedBlog) => {
   const response = await api.put(`${baseUrl}/${id}`, updatedBlog)
-  console.log(response)
 
   return response.data
 }

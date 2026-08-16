@@ -106,9 +106,11 @@ const App = () => {
       likes: likes + 1,
     }
 
-    console.log(updatedBlog)
     const returnedBlog = await blogService
       .update(id, updatedBlog)
+    console.log(returnedBlog)
+
+    returnedBlog.user = user
 
     setBlogs(blogs.map(blog => blog.id === id ? returnedBlog : blog))
   }

@@ -72,6 +72,7 @@ blogsRouter.put('/:id', async (request, response) => {
     returnDocument: 'after'
   })
 
+  console.log(updatedBlog)
   response.status(200).json(updatedBlog)
 })
 
