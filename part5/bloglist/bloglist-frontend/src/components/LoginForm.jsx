@@ -18,7 +18,7 @@ const LoginForm = ({
 
         <label htmlFor="username">
           password
-          <input type="text" name="password" value={password} onChange={handlePasswordChange} />
+          <input type="password" name="password" value={password} onChange={handlePasswordChange} />
         </label>
       </div>
 
