@@ -136,9 +136,13 @@ const App = () => {
   }
 
   const handleRemove = async (blog) => {
-    const { title, author } = blog
+    const { id, title, author } = blog
     if (window.confirm(`Remove ${title} by ${author} ?`)) {
-      console.log('shap')
+
+      await blogService.
+        remove(id)
+
+      setBlogs(blogs.filter(blog => blog.id !== id))
     }
   }
 
