@@ -1,4 +1,4 @@
-const Blog = ({ blog, iteration, selected, handleSelected, handleLike }) => {
+const Blog = ({ user, blog, iteration, selected, handleSelected, handleLike, handleRemove }) => {
 
   const hidden = { display: selected === iteration ? '' : 'none' }
   const shown = { display: selected === iteration ? 'none' : '' }
@@ -10,6 +10,7 @@ const Blog = ({ blog, iteration, selected, handleSelected, handleLike }) => {
     borderWidth: 1,
     marginBottom: 5
   }
+
 
   return (
 
@@ -29,6 +30,9 @@ const Blog = ({ blog, iteration, selected, handleSelected, handleLike }) => {
         <div>
           {blog.user.name}
         </div>
+        {user.username === blog.user.username &&
+          <button onClick={handleRemove}>Delete</button>
+        }
       </div >
     </div >
   )

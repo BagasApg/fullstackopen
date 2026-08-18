@@ -135,6 +135,13 @@ const App = () => {
 
   }
 
+  const handleRemove = async (blog) => {
+    const { title, author } = blog
+    if (window.confirm(`Remove ${title} by ${author} ?`)) {
+      console.log('shap')
+    }
+  }
+
   const loginForm = () => (
     <LoginForm
       username={username}
@@ -159,7 +166,7 @@ const App = () => {
       <h2>blogs</h2>
       <p>{user.name} logged in <button onClick={handleLogout}>logout</button> </p>
       {createForm()}
-      {([...blogs].sort((a, b) => b.likes - a.likes)).map((blog, i) => (<Blog handleLike={() => handleLike(blog)} handleSelected={switchSelectedBlog} selected={currentSelected} iteration={i} key={blog.id} blog={blog} />))}
+      {([...blogs].sort((a, b) => b.likes - a.likes)).map((blog, i) => (<Blog user={user} handleLike={() => handleLike(blog)} handleSelected={switchSelectedBlog} handleRemove={() => handleRemove(blog)} selected={currentSelected} iteration={i} key={blog.id} blog={blog} />))}
     </div>
   )
 

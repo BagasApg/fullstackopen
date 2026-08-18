@@ -31,7 +31,17 @@ const update = async (id, updatedBlog) => {
   return response.data
 }
 
+const remove = async (id) => {
+  const config = {
+    headers: { Authorization: token }
+  }
+
+  const response = await api.delete(`${baseUrl}/${id}`, config)
+
+  return response.data
+}
+
 export default {
   setToken,
-  getAll, create, update
+  getAll, create, update, remove
 }
