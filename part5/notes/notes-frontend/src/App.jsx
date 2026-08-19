@@ -18,12 +18,24 @@ const App = () => {
 
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
-  const [user, setUser] = useState(null)
+  const [user, setUser] = useState(() => {
+    const loggedUserJSON = window.localStorage.getItem('loggedNoteAppUser')
+
+    if (loggedUserJSON) {
+      const user = JSON.parse(loggedUserJSON)
+
+      noteService.setToken(user.token)
+      return user
+    }
+
+    return null
+  }
+  )
 
   const noteFormRef = useRef()
 
   useEffect(() => {
-    console.log("effect")
+    console.log('effect')
     noteService
       .getAll()
       .then(initialNotes => {
@@ -33,16 +45,6 @@ const App = () => {
 
   }, [])
 
-  useEffect(() => {
-    const loggedUserJSON = window.localStorage.getItem('loggedNoteAppUser')
-
-    if (loggedUserJSON) {
-      const user = JSON.parse(loggedUserJSON)
-
-      setUser(user)
-      noteService.setToken(user.token)
-    }
-  }, [])
 
   const addNote = (noteObject) => {
     noteFormRef.current.toggleVisibility()
@@ -50,7 +52,6 @@ const App = () => {
       .create(noteObject)
       .then(returnedNote => {
         setNotes(notes.concat(returnedNote))
-        setNewNote('')
       })
   }
 
@@ -93,13 +94,13 @@ const App = () => {
       setErrorMessage('wrong credentials')
       setTimeout(() => {
         setErrorMessage(null)
-      }, 5000);
+      }, 5000)
     }
 
   }
 
   const loginForm = () => (
-    <Togglable buttonLabel="log in">
+    <Togglable buttonLabel='log in'>
 
       <LoginForm
         username={username}
@@ -112,7 +113,7 @@ const App = () => {
   )
 
   const noteForm = () => (
-    <Togglable buttonLabel="new note" ref={noteFormRef}>
+    <Togglable buttonLabel='new note' ref={noteFormRef}>
       <NoteForm createNote={addNote} />
     </Togglable>
   )
@@ -146,6 +147,6 @@ const App = () => {
       <Footer />
     </div >
   )
-};
+}
 
-export default App;
+export default App
