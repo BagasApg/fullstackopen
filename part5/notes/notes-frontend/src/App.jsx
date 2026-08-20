@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import noteService from './services/notes.js'
 import loginService from './services/login'
 
-import Togglable from './components/Toggleable.jsx'
+import Togglable from './components/Togglable.jsx'
 import LoginForm from './components/LoginForm.jsx'
 import NoteForm from './components/NoteForm.jsx'
 import Note from './components/Note'
