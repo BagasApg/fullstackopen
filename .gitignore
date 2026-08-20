@@ -2,3 +2,4 @@ node_modules/
 mongodb-creds.md
 **/.env
 .vite/
+coverage/
