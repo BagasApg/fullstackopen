@@ -4,21 +4,21 @@ import userEvent from '@testing-library/user-event'
 import Blog from './Blog'
 
 
+const userCreds = {
+  username: 'sakuta',
+  name: 'Sakuta'
+}
+
+const blog = {
+  title: 'The thing they said',
+  author: 'Fredd',
+  url: 'ttts.com',
+  likes: 5,
+  user: userCreds
+}
 
 test('blog renders the title and author ONLY', () => {
-  const user = {
-    username: 'sakuta',
-    name: 'Sakuta'
-  }
-
-  const blog = {
-    title: 'The thing they said',
-    author: 'Fredd',
-    url: 'ttts.com',
-    likes: 5,
-    user: user
-  }
-  render(<Blog blog={blog} user={user} iteration={0} selected={1} />)
+  render(<Blog blog={blog} user={userCreds} iteration={0} selected={1} />)
 
   const title = screen.getByText(blog.title, { exact: false })
   expect(title).toBeVisible()
@@ -32,18 +32,6 @@ test('blog renders the title and author ONLY', () => {
 })
 
 test('blog renders all when toggled', async () => {
-  const userCreds = {
-    username: 'sakuta',
-    name: 'Sakuta'
-  }
-
-  const blog = {
-    title: 'The thing they said',
-    author: 'Fredd',
-    url: 'ttts.com',
-    likes: 5,
-    user: userCreds
-  }
   const mockHandler = vi.fn()
 
   render(<Blog blog={blog} user={userCreds} iteration={0} selected={0} handleSelected={mockHandler} />)
@@ -61,4 +49,20 @@ test('blog renders all when toggled', async () => {
   expect(likes).toBeVisible()
 
 
+})
+
+test('if like button clicked twice, like handler is also called twice', async () => {
+  const mockHandler = vi.fn()
+
+  render(<Blog blog={blog} user={userCreds} iteration={0} selected={0} handleLike={mockHandler} />)
+
+  const user = userEvent.setup()
+
+  const likeButton = screen.getByText('Like')
+  expect(likeButton).toBeVisible()
+
+  await user.click(likeButton)
+  await user.click(likeButton)
+
+  expect(mockHandler.mock.calls).toHaveLength(2)
 })
