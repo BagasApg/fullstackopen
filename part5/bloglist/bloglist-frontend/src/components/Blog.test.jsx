@@ -3,29 +3,62 @@ import userEvent from '@testing-library/user-event'
 
 import Blog from './Blog'
 
-const user = {
-  username: 'sakuta',
-  name: 'Sakuta'
-}
 
-const blog = {
-  title: 'The thing they said',
-  author: 'Fredd',
-  url: 'ttts.com',
-  likes: 5,
-  user: user
-}
-
-render(<Blog blog={blog} user={user} iteration={0} selected={1} />)
 
 test('blog renders the title and author ONLY', () => {
+  const user = {
+    username: 'sakuta',
+    name: 'Sakuta'
+  }
+
+  const blog = {
+    title: 'The thing they said',
+    author: 'Fredd',
+    url: 'ttts.com',
+    likes: 5,
+    user: user
+  }
+  render(<Blog blog={blog} user={user} iteration={0} selected={1} />)
+
   const title = screen.getByText(blog.title, { exact: false })
   expect(title).toBeVisible()
   const author = screen.getByText(blog.author, { exact: false })
   expect(author).toBeVisible()
+
   const url = screen.getByText('ttts.com')
   expect(url).not.toBeVisible()
   const likes = screen.getByText('5', { exact: false })
   expect(likes).not.toBeVisible()
 })
 
+test('blog renders all when toggled', async () => {
+  const userCreds = {
+    username: 'sakuta',
+    name: 'Sakuta'
+  }
+
+  const blog = {
+    title: 'The thing they said',
+    author: 'Fredd',
+    url: 'ttts.com',
+    likes: 5,
+    user: userCreds
+  }
+  const mockHandler = vi.fn()
+
+  render(<Blog blog={blog} user={userCreds} iteration={0} selected={0} handleSelected={mockHandler} />)
+
+  const user = userEvent.setup()
+
+  const button = screen.getByText('Show')
+  await user.click(button)
+
+  expect(mockHandler.mock.calls).toHaveLength(1)
+
+  const url = screen.getByText(blog.url)
+  expect(url).toBeVisible()
+  const likes = screen.getByText(blog.likes, { exact: false })
+  expect(likes).toBeVisible()
+
+
+})
