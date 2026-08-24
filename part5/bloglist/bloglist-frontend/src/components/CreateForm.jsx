@@ -24,19 +24,19 @@ const CreateForm = ({ createBlog }) => {
       <h2>Create new</h2>
       <form onSubmit={addBlog}>
         <div>
-          <label htmlFor="title">
+          <label>
             title:
             <input type="text" name="title" value={title} onChange={event => setTitle(event.target.value)} />
           </label>
         </div>
         <div>
-          <label htmlFor="author">
+          <label>
             author:
             <input type="text" name="author" value={author} onChange={event => setAuthor(event.target.value)} />
           </label>
         </div>
         <div>
-          <label htmlFor="url">
+          <label>
             url:
             <input type="text" name="url" value={url} onChange={event => setUrl(event.target.value)} />
           </label>
