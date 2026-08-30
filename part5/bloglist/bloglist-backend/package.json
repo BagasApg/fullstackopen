@@ -10,7 +10,8 @@
     "start": "cross-env NODE_ENV=production nodemon index.js",
     "dev": "cross-env NODE_ENV=development node --watch index.js",
     "test": "cross-env NODE_ENV=test node --test --test-only --test-timeout=30000",
-    "watch": "nodemon index.js"
+    "watch": "nodemon index.js",
+    "start:test": "cross-env NODE_ENV=test node --watch index.js"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",
