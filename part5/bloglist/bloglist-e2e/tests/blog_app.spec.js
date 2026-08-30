@@ -1,10 +1,8 @@
 const { test, expect, beforeEach, describe } = require('@playwright/test')
-const { loginWith } = require('./helper')
+const { loginWith, createBlog } = require('./helper')
 
 describe('Blog app', () => {
   beforeEach(async ({ page, request }) => {
-    await page.goto('http://localhost:5173')
-
     await request.post('http://localhost:5173/api/testing/purge')
     await request.post('http://localhost:5173/api/users', {
       data: {
@@ -13,6 +11,8 @@ describe('Blog app', () => {
         password: '123'
       }
     })
+
+    await page.goto('http://localhost:5173')
   })
 
   test('Login form is shown', async ({ page }) => {
@@ -44,6 +44,23 @@ describe('Blog app', () => {
       await expect(page.getByText('log in to application')).toBeVisible()
       await expect(page.getByRole('button', { name: 'login' })).toBeVisible()
 
+    })
+  })
+
+  describe('When logged in', () => {
+    beforeEach(async ({ page }) => {
+      await loginWith(page, 'bagas', '123')
+
+    })
+
+    test('a new blog can be created', async ({ page }) => {
+      await createBlog(page, { title: 'bagas', author: 'sakuta', url: 'ask.com' })
+
+      // Blog with title of 'bagas' by awsk added!
+      await expect(page.getByText(`Blog with title of 'bagas' by sakuta added!`)).toBeVisible()
+
+
+      await expect(page.getByText('bagas sakutaHideShowask.')).toBeVisible()
     })
   })
 
