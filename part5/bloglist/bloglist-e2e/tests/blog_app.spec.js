@@ -59,8 +59,16 @@ describe('Blog app', () => {
       // Blog with title of 'bagas' by awsk added!
       await expect(page.getByText(`Blog with title of 'bagas' by sakuta added!`)).toBeVisible()
 
-
       await expect(page.getByText('bagas sakutaHideShowask.')).toBeVisible()
+
+      await page.getByRole('button', { name: 'Show' }).click()
+
+      await expect(page.getByRole('button', { name: 'Hide' })).toBeVisible()
+      await expect(page.getByText('ask.com')).toBeVisible()
+      await expect(page.getByRole('button', { name: 'Like' })).toBeVisible()
+      await expect(page.getByText('likes 0')).toBeVisible()
+      await expect(page.getByRole('button', { name: 'Delete' })).toBeVisible()
+
     })
   })
 
