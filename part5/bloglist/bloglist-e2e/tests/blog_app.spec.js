@@ -70,6 +70,32 @@ describe('Blog app', () => {
       await expect(page.getByRole('button', { name: 'Delete' })).toBeVisible()
 
     })
+
+    describe('and a note exists', () => {
+      beforeEach(async ({ page }) => {
+        await createBlog(page, { title: 'bagas', author: 'sakuta', url: 'ask.com' })
+
+        await page.getByText('Show').waitFor()
+      })
+
+      test('can be liked', async ({ page }) => {
+        await page.getByRole('button', { name: 'Show' }).click()
+
+        // is the amount of like starts at 0?
+        await expect(page.getByText('likes 0')).toBeVisible()
+
+        await page.getByRole('button', { name: 'Like' }).click()
+
+        await expect(page.getByText('likes 1')).toBeVisible()
+
+        // twice!
+        await page.getByRole('button', { name: 'Like' }).click()
+
+        await expect(page.getByText('likes 2')).toBeVisible()
+
+      })
+    })
+
   })
 
 })
