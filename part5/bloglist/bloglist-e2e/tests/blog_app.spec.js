@@ -95,7 +95,49 @@ describe('Blog app', () => {
 
       })
     })
-
   })
 
+  describe('When another user exists', () => {
+    beforeEach(async ({ page, request }) => {
+
+      await request.post('http://localhost:5173/api/users', {
+        data: {
+          name: 'Nilou',
+          username: 'nilou',
+          password: '123'
+        }
+      })
+    })
+
+    test('the second user can log in', async ({ page }) => {
+      await loginWith(page, 'nilou', '123')
+
+      await expect(page.getByText('Nilou logged in')).toBeVisible()
+
+    })
+
+    test('a blog can be deleted ONLY by the creator', async ({ page }) => {
+      await loginWith(page, 'bagas', '123')
+      await page.getByText('Bagas logged in').waitFor()
+
+      await createBlog(page, { title: 'Blog by A', author: 'A guy', url: 'thea.com' })
+
+      await expect(page.getByText('Blog by A A guyHideShowthea.')).toBeVisible()
+
+      await page.getByRole('button', { name: 'Show' }).click()
+      await expect(page.getByRole('button', { name: 'Delete' })).toBeVisible()
+
+      page.on('dialog', dialog => dialog.accept())
+      await page.getByRole('button', { name: 'Delete' }).click()
+
+
+      // Is it still there?
+      await expect(page.getByText('Blog by A A guyHideShowthea.')).not.toBeVisible()
+
+    })
+
+
+
+
+  })
 })
