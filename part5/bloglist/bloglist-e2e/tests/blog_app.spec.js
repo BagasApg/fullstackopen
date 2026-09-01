@@ -136,8 +136,29 @@ describe('Blog app', () => {
 
     })
 
+    test('a blog deletion button can be seen ONLY by the creator', async ({ page }) => {
+      // user A creates blog 
+      await loginWith(page, 'bagas', '123')
+      await page.getByText('Bagas logged in').waitFor()
 
+      await createBlog(page, { title: 'Blog by A', author: 'A guy', url: 'thea.com' })
 
+      await page.getByRole('button', { name: 'Show' }).click()
+      await expect(page.getByRole('button', { name: 'Delete' })).toBeVisible()
+      await page.getByRole('button', { name: 'Hide' }).click()
+
+      // user A logs out
+      await page.getByRole('button', { name: 'logout' }).click()
+
+      await page.getByText('log in to application').waitFor()
+
+      // user B logs in
+      await loginWith(page, 'nilou', '123')
+      await page.getByText('Nilou logged in').waitFor()
+
+      await page.getByRole('button', { name: 'Show' }).click()
+      await expect(page.getByRole('button', { name: 'Delete' })).not.toBeVisible()
+    })
 
   })
 })
