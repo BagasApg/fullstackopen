@@ -1,5 +1,5 @@
 const { test, expect, beforeEach, describe } = require('@playwright/test')
-const { loginWith, createBlog } = require('./helper')
+const { loginWith, createBlog, clickLike } = require('./helper')
 
 describe('Blog app', () => {
   beforeEach(async ({ page, request }) => {
@@ -21,6 +21,42 @@ describe('Blog app', () => {
     await expect(page.getByText('username')).toBeVisible()
     await expect(page.getByText('password')).toBeVisible()
     await expect(page.getByText('login')).toBeVisible()
+  })
+
+  test('blogs are sorted by likes most to least', async ({ page }) => {
+    await loginWith(page, 'bagas', '123')
+
+    await createBlog(page, {
+      title: 'The mediocre',
+      author: 'Fier',
+      url: 'one.com'
+    })
+
+    await createBlog(page, {
+      title: 'The worst',
+      author: 'Sean',
+      url: 'two.com'
+    })
+
+    await createBlog(page, {
+      title: 'The popular',
+      author: 'Tray',
+      url: 'three.com'
+    })
+
+    const blogs = await page.getByRole('button', { name: 'Show' }).all()
+    console.log(blogs)
+
+
+    await clickLike(page, 'Fier', 3)
+    await clickLike(page, 'Sean', 1)
+    await page.pause()
+    await clickLike(page, 'Tray', 5)
+    await page.pause()
+
+
+    // console.log(await blogs[0].locator('../..').getByRole('button', { name: 'Like' }).innerHTML())
+
   })
 
   describe('Login', () => {
@@ -159,6 +195,7 @@ describe('Blog app', () => {
       await page.getByRole('button', { name: 'Show' }).click()
       await expect(page.getByRole('button', { name: 'Delete' })).not.toBeVisible()
     })
+
 
   })
 })
