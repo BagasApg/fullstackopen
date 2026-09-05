@@ -1,7 +1,7 @@
-const Blog = ({ user, blog, iteration, selected, handleSelected, handleLike, handleRemove }) => {
+const Blog = ({ user, blog, selected, handleSelected, handleLike, handleRemove }) => {
 
-  const hidden = { display: selected === iteration ? '' : 'none' }
-  const shown = { display: selected === iteration ? 'none' : '' }
+  const hidden = { display: selected === blog.id ? '' : 'none' }
+  const shown = { display: selected === blog.id ? 'none' : '' }
 
   const blogStyle = {
     paddingTop: 10,
@@ -16,8 +16,8 @@ const Blog = ({ user, blog, iteration, selected, handleSelected, handleLike, han
 
     <div style={blogStyle}>
       {blog.title} {blog.author}
-      <button style={hidden} onClick={() => handleSelected(iteration)}>Hide</button>
-      <button style={shown} onClick={() => handleSelected(iteration)}>Show</button>
+      <button style={hidden} onClick={() => handleSelected(blog.id)}>Hide</button>
+      <button style={shown} onClick={() => handleSelected(blog.id)}>Show</button>
       <div style={hidden}>
 
         <div>

@@ -20,15 +20,22 @@ const createBlog = async (page, blog) => {
 }
 
 const clickLike = async (page, author, amount) => {
-  const blog = await page.filter({ hasText: author })
+  
+
+  const blog = await page.getByText(author)
 
   for (let i = 1; i <= amount; i++) {
     await blog.getByRole('button', { name: 'Show' }).click()
+
+    if (await blog.getByRole('button', { name: 'Show' }).isVisible()) {
+
+      await blog.getByRole('button', { name: 'Show' }).click()
+    }
+
     await blog.getByRole('button', { name: 'Like' }).click()
     await blog.getByText(`likes ${i}`).waitFor()
 
-    // Due to react state rerendering, close any blog that is open
-    await page.getByRole('button', { name: 'Hide' }).click()
+    await blog.getByRole('button', { name: 'Hide' }).click()
   }
 
 }

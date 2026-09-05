@@ -44,18 +44,22 @@ describe('Blog app', () => {
       url: 'three.com'
     })
 
-    const blogs = await page.getByRole('button', { name: 'Show' }).all()
-    console.log(blogs)
+    // Are they sorted by their creation order?
+    let blogs = await page.getByRole('button', { name: 'Show' }).all()
 
+    await expect(await blogs[0].locator('..').getByText('The mediocre')).toBeVisible()
+    await expect(await blogs[1].locator('..').getByText('The worst')).toBeVisible()
+    await expect(await blogs[2].locator('..').getByText('The popular')).toBeVisible()
 
+    await page.pause()
     await clickLike(page, 'Fier', 3)
     await clickLike(page, 'Sean', 1)
-    await page.pause()
     await clickLike(page, 'Tray', 5)
-    await page.pause()
 
-
-    // console.log(await blogs[0].locator('../..').getByRole('button', { name: 'Like' }).innerHTML())
+    // After getting likes, are they sorted by their likes?
+    await expect(await blogs[0].locator('..').getByText('The popular')).toBeVisible()
+    await expect(await blogs[1].locator('..').getByText('The mediocre')).toBeVisible()
+    await expect(await blogs[2].locator('..').getByText('The worst')).toBeVisible()
 
   })
 
