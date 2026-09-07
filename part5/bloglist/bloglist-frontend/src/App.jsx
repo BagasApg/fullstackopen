@@ -90,7 +90,6 @@ const App = () => {
   }
 
   const handleBlogCreate = async ({ title, author, url }) => {
-    noteFormRef.current.toggleVisibility()
 
     const newBlog = {
       title,
@@ -105,6 +104,8 @@ const App = () => {
 
     setBlogs(blogs.concat(returnedBlog))
 
+    navigate('/')
+
     callAlert('success', `Blog with title of '${title}' by ${author} added!`, 5000)
 
   }
@@ -117,6 +118,8 @@ const App = () => {
         remove(id)
 
       setBlogs(blogs.filter(blog => blog.id !== id))
+
+      navigate('/')
     }
   }
 
@@ -134,6 +137,9 @@ const App = () => {
 
       <div>
         <Link style={padding} to="/">Blogs</Link>
+        {user &&
+          <Link style={padding} to="/create">New blog</Link>
+        }
         {user
           ? <button onClick={handleLogout}>logout</button>
           : <Link style={padding} to="/login">Log in</Link>
@@ -154,6 +160,9 @@ const App = () => {
               setUser={setUser}
               callAlert={callAlert}
             />
+          } />
+          <Route path="/create" element={
+            <CreateForm createBlog={handleBlogCreate} />
           } />
         </Routes>
       </div>
