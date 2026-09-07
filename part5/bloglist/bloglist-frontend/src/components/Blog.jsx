@@ -1,6 +1,6 @@
 import { useParams } from "react-router-dom"
 
-const Blog = ({ blog, user, handleLike, handleRemove }) => {
+const Blog = ({ blog, user = null, handleLike, handleRemove }) => {
 
   const id = useParams().id
   console.log(blog, id)
@@ -8,6 +8,7 @@ const Blog = ({ blog, user, handleLike, handleRemove }) => {
   if (!blog) {
     return null
   }
+
 
   const blogStyle = {
     paddingTop: 10,
@@ -29,12 +30,14 @@ const Blog = ({ blog, user, handleLike, handleRemove }) => {
       </div>
       <div>
         likes {blog.likes}
-        <button onClick={handleLike}>Like</button>
+        {user &&
+          <button onClick={handleLike}>Like</button>
+        }
       </div>
       <div>
         Added by {blog.user.name}
       </div>
-      {user.username === blog.user.username &&
+      {(user && user.username) === blog.user.username &&
         <button onClick={handleRemove}>Remove</button>
       }
     </div >

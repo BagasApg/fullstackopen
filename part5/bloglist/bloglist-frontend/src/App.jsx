@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 
-import { BrowserRouter as Router, Routes, Route, Link, useMatch } from 'react-router-dom'
+import { BrowserRouter as Router, Routes, Route, Link, useMatch, useNavigate } from 'react-router-dom'
 
 import Blog from './components/Blog'
 import Alert from './components/Alert'
@@ -21,8 +21,9 @@ const App = () => {
 
   const [alert, setAlert] = useState(null)
 
-
   const noteFormRef = useRef()
+
+  const navigate = useNavigate()
 
   useEffect(() => {
     blogService.getAll().then(blogs =>
@@ -61,6 +62,8 @@ const App = () => {
       window.localStorage.removeItem('loggedBlogAppUser')
 
       setUser(null)
+
+      navigate('/')
 
       console.log('logged out!')
     } catch {
