@@ -1,5 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 
+import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom'
+
 import Togglable from './components/Togglable'
 
 import Blog from './components/Blog'
@@ -8,6 +10,7 @@ import Alert from './components/Alert'
 import blogService from './services/blogs'
 import loginService from './services/login'
 
+import BlogList from './components/BlogList'
 import LoginForm from './components/LoginForm'
 import CreateForm from './components/CreateForm'
 
@@ -16,13 +19,10 @@ import './style.css'
 const App = () => {
   const [blogs, setBlogs] = useState([])
 
-  const [username, setUsername] = useState([])
-  const [password, setPassword] = useState([])
   const [user, setUser] = useState(null)
 
   const [alert, setAlert] = useState(null)
 
-  const [currentSelected, setCurrentSelected] = useState(null)
 
   const noteFormRef = useRef()
 
@@ -43,45 +43,18 @@ const App = () => {
     }
   }, [])
 
-  const switchSelectedBlog = (i) => {
-    if (currentSelected === i) {
-      return setCurrentSelected(null)
-    }
-
-    setCurrentSelected(i)
-
-  }
 
   const callAlert = (type, message, timeout) => {
     setAlert({
       type,
       message
     })
-    console.log('halo')
     setTimeout(() => {
       setAlert(null)
       console.log('don')
     }, timeout)
   }
 
-  const handleLogin = async (event) => {
-    event.preventDefault()
-
-    try {
-      const user = await loginService.login({ username, password })
-
-      window.localStorage.setItem(
-        'loggedBlogAppUser', JSON.stringify(user)
-      )
-      blogService.setToken(user.token)
-      setUser(user)
-      setUsername('')
-      setPassword('')
-      console.log('logged!')
-    } catch {
-      callAlert('danger', 'wrong username or password', 5000)
-    }
-  }
 
   const handleLogout = () => {
     event.preventDefault()
@@ -146,45 +119,37 @@ const App = () => {
     }
   }
 
-  const loginForm = () => (
-    <LoginForm
-      username={username}
-      password={password}
-      handleSubmit={handleLogin}
-      handleUsernameChange={({ target }) => setUsername(target.value)}
-      handlePasswordChange={({ target }) => setPassword(target.value)}
-
-    />
-  )
-
-  const createForm = () => (
-    <Togglable ref={noteFormRef} buttonLabel='New Blog'>
-      <CreateForm
-        createBlog={handleBlogCreate} />
-    </Togglable>
-  )
-
-  const blogList = () => (
-    <div>
-
-      <h2>blogs</h2>
-      <p>{user.name} logged in <button onClick={handleLogout}>logout</button> </p>
-      {createForm()}
-      {([...blogs].sort((a, b) => b.likes - a.likes)).map((blog, i) => (<Blog user={user} handleLike={() => handleLike(blog)} handleSelected={switchSelectedBlog} handleRemove={() => handleRemove(blog)} selected={currentSelected}  key={blog.id} blog={blog} />))}
-    </div>
-  )
+  const padding = {
+    padding: 4,
+  }
 
   return (
-    <div>
-      <Alert alert={alert}></Alert>
-      {!user && loginForm()}
-      {user && (
-        <div>
-          {blogList()}
-        </div>
-      )}
-    </div>
+    <Router>
+      <div>
+        <Link style={padding} to="/">Blogs</Link>
+        {user
+          ? <button onClick={handleLogout}>logout</button>
+          : <Link style={padding} to="/login">Log in</Link>
+        }
+      </div>
+      <div>
+        <Alert alert={alert}></Alert>
+        <Routes>
+          <Route path="/" element={
+            <BlogList user={user} blogs={blogs} />
+          } />
+          <Route path="/login" element={
+
+            <LoginForm
+              setUser={setUser}
+              callAlert={callAlert}
+            />
+          } />
+        </Routes>
+      </div>
+    </Router>
   )
+
 }
 
 export default App

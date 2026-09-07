@@ -30,9 +30,9 @@ const Blog = ({ user, blog, selected, handleSelected, handleLike, handleRemove }
         <div>
           {blog.user.name}
         </div>
-        {user.username === blog.user.username &&
-          <button onClick={handleRemove}>Delete</button>
-        }
+        {/* {user.username === blog.user.username && */}
+        {/*   <button onClick={handleRemove}>Delete</button> */}
+        {/* } */}
       </div >
     </div >
   )
