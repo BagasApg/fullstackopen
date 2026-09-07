@@ -1,23 +1,18 @@
-import { useState } from 'react'
+import { Link } from 'react-router-dom'
 
-import Blog from './Blog'
-
-const BlogList = ({ user, blogs }) => {
-  const [currentSelected, setCurrentSelected] = useState(null)
-
-  const switchSelectedBlog = (i) => {
-    if (currentSelected === i) {
-      return setCurrentSelected(null)
-    }
-
-    setCurrentSelected(i)
-
-  }
+const BlogList = ({ blogs }) => {
   return (
     <div>
 
       <h2>blogs</h2>
-      {([...blogs].sort((a, b) => b.likes - a.likes)).map((blog, i) => (<Blog user={user} handleLike={() => handleLike(blog)} handleSelected={switchSelectedBlog} handleRemove={() => handleRemove(blog)} selected={currentSelected} key={blog.id} blog={blog} />))}
+      <ul>
+
+        {([...blogs].sort((a, b) => b.likes - a.likes)).map(blog => (
+          <li key={blog.id}><Link to={
+            `/blogs/${blog.id}`
+          }>{blog.title}</Link></li>
+        ))}
+      </ul>
     </div>
   )
 

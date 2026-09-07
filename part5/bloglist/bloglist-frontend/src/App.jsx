@@ -1,8 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 
-import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom'
-
-import Togglable from './components/Togglable'
+import { BrowserRouter as Router, Routes, Route, Link, useMatch } from 'react-router-dom'
 
 import Blog from './components/Blog'
 import Alert from './components/Alert'
@@ -123,8 +121,14 @@ const App = () => {
     padding: 4,
   }
 
+  const match = useMatch('/blogs/:id')
+  const blog = match
+    ? blogs.find(blog => blog.id === match.params.id)
+    : null
+
   return (
-    <Router>
+    <div>
+
       <div>
         <Link style={padding} to="/">Blogs</Link>
         {user
@@ -135,6 +139,9 @@ const App = () => {
       <div>
         <Alert alert={alert}></Alert>
         <Routes>
+          <Route path="/blogs/:id" element={
+            <Blog user={user} handleLike={() => handleLike(blog)} handleRemove={() => handleRemove(blog)} blog={blog} />
+          } />
           <Route path="/" element={
             <BlogList user={user} blogs={blogs} />
           } />
@@ -147,7 +154,7 @@ const App = () => {
           } />
         </Routes>
       </div>
-    </Router>
+    </div>
   )
 
 }

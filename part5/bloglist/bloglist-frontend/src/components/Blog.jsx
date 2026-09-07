@@ -1,7 +1,13 @@
-const Blog = ({ user, blog, selected, handleSelected, handleLike, handleRemove }) => {
+import { useParams } from "react-router-dom"
 
-  const hidden = { display: selected === blog.id ? '' : 'none' }
-  const shown = { display: selected === blog.id ? 'none' : '' }
+const Blog = ({ blog, user, handleLike, handleRemove }) => {
+
+  const id = useParams().id
+  console.log(blog, id)
+
+  if (!blog) {
+    return null
+  }
 
   const blogStyle = {
     paddingTop: 10,
@@ -11,29 +17,26 @@ const Blog = ({ user, blog, selected, handleSelected, handleLike, handleRemove }
     marginBottom: 5
   }
 
-
   return (
 
     <div style={blogStyle}>
-      {blog.title} {blog.author}
-      <button style={hidden} onClick={() => handleSelected(blog.id)}>Hide</button>
-      <button style={shown} onClick={() => handleSelected(blog.id)}>Show</button>
-      <div style={hidden}>
+      <h2>
+        {blog.author}: {blog.title}
+      </h2>
 
-        <div>
-          {blog.url}
-        </div>
-        <div>
-          likes {blog.likes}
-          <button onClick={handleLike}>Like</button>
-        </div>
-        <div>
-          {blog.user.name}
-        </div>
-        {/* {user.username === blog.user.username && */}
-        {/*   <button onClick={handleRemove}>Delete</button> */}
-        {/* } */}
-      </div >
+      <div>
+        {blog.url}
+      </div>
+      <div>
+        likes {blog.likes}
+        <button onClick={handleLike}>Like</button>
+      </div>
+      <div>
+        Added by {blog.user.name}
+      </div>
+      {user.username === blog.user.username &&
+        <button onClick={handleRemove}>Remove</button>
+      }
     </div >
   )
 }
