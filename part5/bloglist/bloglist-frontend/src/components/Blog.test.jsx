@@ -3,7 +3,6 @@ import userEvent from '@testing-library/user-event'
 
 import Blog from './Blog'
 
-
 const userCreds = {
   username: 'sakuta',
   name: 'Sakuta'
@@ -17,82 +16,49 @@ const blog = {
   user: userCreds
 }
 
-test('blog renders the title and author ONLY', () => {
-  render(<Blog blog={blog} user={userCreds} iteration={0} selected={1} />)
+test('Blog information and the number of likes are displayed to unauthenticated users, buttons are not displayed', () => {
+  render(<Blog blog={blog} />)
 
-
-  const title = screen.getByText(blog.title, { exact: false })
+  const title = screen.getByText(`${blog.author}: ${blog.title}`)
   expect(title).toBeVisible()
-  const author = screen.getByText(blog.author, { exact: false })
-  expect(author).toBeVisible()
+  expect(screen.getByText(`likes ${blog.likes}`)).toBeVisible()
 
-  const url = screen.getByText('ttts.com')
-  expect(url).not.toBeVisible()
-  const likes = screen.getByText('5', { exact: false })
-  expect(likes).not.toBeVisible()
-})
-
-test('show button gets called correctly', async () => {
-  const mockHandler = vi.fn()
-  const user = userEvent.setup()
-
-  render(<Blog blog={blog} user={userCreds} iteration={1} selected={0} handleSelected={mockHandler} />)
-
-  const showButton = screen.getByText('Show')
-  expect(showButton).toBeVisible()
-
-  await user.click(showButton)
-
-  expect(mockHandler.mock.calls).toHaveLength(1)
-
-})
-test('hide button gets called correctly', async () => {
-  const mockHandler = vi.fn()
-  const user = userEvent.setup()
-
-  render(<Blog blog={blog} user={userCreds} iteration={0} selected={0} handleSelected={mockHandler} />)
-
-  const hideButton = screen.getByText('Hide')
-  expect(hideButton).toBeVisible()
-
-  await user.click(hideButton)
-
-  expect(mockHandler.mock.calls).toHaveLength(1)
+  const likeButton = screen.queryByRole('button', { name: 'Like' })
+  expect(likeButton).toBeNull()
+  const deleteButton = screen.queryByRole('button', { name: 'Delete' })
+  expect(deleteButton).toBeNull()
 
 })
 
-test('blog renders all properties when toggled', async () => {
-  const mockHandler = vi.fn()
+describe('Authenticated users who are not the blog’s creator are shown only the like button', () => {
+  test('if logged user IS the creator', () => {
+    render(<Blog user={userCreds} blog={blog} />)
 
-  render(<Blog blog={blog} user={userCreds} iteration={0} selected={0} handleSelected={mockHandler} />)
+    const likeButton = screen.queryByRole('button', { name: 'Like' })
+    expect(likeButton).toBeVisible()
+    const deleteButton = screen.queryByRole('button', { name: 'Remove' })
+    expect(deleteButton).toBeVisible()
 
-  const user = userEvent.setup()
+  })
+  test('and if logged user IS NOT the creator', () => {
+    const otherUser = {
+      username: 'nilou',
+      name: 'Nilou'
+    }
+    render(<Blog user={otherUser} blog={blog} />)
 
-  const button = screen.getByText('Show')
-  await user.click(button)
+    const likeButton = screen.queryByRole('button', { name: 'Like' })
+    expect(likeButton).toBeVisible()
+    const deleteButton = screen.queryByRole('button', { name: 'Remove' })
+    expect(deleteButton).toBeNull()
 
-  expect(mockHandler.mock.calls).toHaveLength(1)
-
-  const url = screen.getByText(blog.url)
-  expect(url).toBeVisible()
-  const likes = screen.getByText(blog.likes, { exact: false })
-  expect(likes).toBeVisible()
-
-
+  })
 })
 
-test('if like button clicked twice, like handler is also called twice', async () => {
-  const mockHandler = vi.fn()
+test('The blog’s creator is also shown the delete button', () => {
+  render(<Blog user={userCreds} blog={blog} />)
 
-  render(<Blog blog={blog} user={userCreds} iteration={0} selected={0} handleLike={mockHandler} />)
+  const deleteButton = screen.queryByRole('button', { name: 'Remove' })
+  expect(deleteButton).toBeVisible()
 
-  const user = userEvent.setup()
-
-  const likeButton = screen.getByText('Like')
-  expect(likeButton).toBeVisible()
-
-  await user.click(likeButton)
-  await user.click(likeButton)
-
-  expect(mockHandler.mock.calls).toHaveLength(2)
 })
