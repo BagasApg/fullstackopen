@@ -8,19 +8,17 @@ const loginWith = async (page, username, password) => {
 }
 
 const createBlog = async (page, blog) => {
-  await page.getByRole('button', { name: 'New Blog' }).click()
+  await page.getByRole('link', { name: 'New blog' }).click()
 
   await page.getByLabel('title').fill(blog.title)
   await page.getByLabel('author').fill(blog.author)
   await page.getByLabel('url').fill(blog.url)
 
   await page.getByRole('button', { name: 'create' }).click()
-
-  await page.getByText(`${blog.title} ${blog.author}`).waitFor()
 }
 
 const clickLike = async (page, author, amount) => {
-  
+
 
   const blog = await page.getByText(author)
 
