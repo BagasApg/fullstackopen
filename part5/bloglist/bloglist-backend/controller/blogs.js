@@ -36,7 +36,10 @@ blogsRouter.post('/', userExtractor, async (request, response) => {
   const savedBlog = await blog.save()
 
   user.blogs = user.blogs.concat(savedBlog._id)
-  await user.save()
+  await User.findByIdAndUpdate(
+    user._id,
+    { $push: { blogs: savedBlog._id } }
+  )
   // console.log(savedBlog)
   response.status(201).json(savedBlog)
 })
