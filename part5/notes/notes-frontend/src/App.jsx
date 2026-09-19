@@ -6,15 +6,33 @@ import {
   useMatch
 } from 'react-router-dom'
 
+import { Container, AppBar, Toolbar, Button } from '@mui/material'
 
+import styled from 'styled-components'
+const Page = styled.div`
+  padding: 1em;
+  background: papayawhip;
+`
+
+const Navigation = styled.div`
+  background: BurlyWood;
+  padding: 1em;
+`
+
+const Footer = styled.div`
+  background: Chocolate;
+  padding: 1em;
+  margin-top: 1em;
+`
 import NoteForm from './components/NoteForm.jsx'
 import NoteList from './components/NoteList.jsx'
 import Home from './components/Home.jsx'
-import Footer from './components/Footer.jsx'
 import Note from './components/Note.jsx'
+import Notification from './components/Notification.jsx'
 
 const App = () => {
   const [notes, setNotes] = useState([])
+  const [notification, setNotification] = useState(null)
 
   useEffect(() => {
     console.log('effect')
@@ -47,13 +65,14 @@ const App = () => {
   }
 
   const addNote = (noteObject) => {
-
-    noteFormRef.current.toggleVisibility()
-
     noteService
       .create(noteObject)
       .then(returnedNote => {
         setNotes(notes.concat(returnedNote))
+        setNotification({ text: `Note '${returnedNote}' added!`, type: 'success' })
+        setTimeout(() => {
+          setNotification(null)
+        }, 5000)
       })
   }
 
@@ -63,22 +82,25 @@ const App = () => {
     })
   }
 
-  const padding = {
-    padding: 4,
-  }
 
   const match = useMatch('/notes/:id')
   const note = match
     ? notes.find(note => note.id === match.params.id)
     : null
 
+  const style = {
+    '&:hover': { bgcolor: 'rgba(255,255,255,0.3)' }
+  }
+
   return (
-    <div>
-      <div>
-        <Link style={padding} to='/'>Home</Link>
-        <Link style={padding} to='/notes'>Notes</Link>
-        <Link style={padding} to='/create'>Create</Link>
-      </div>
+    <Page>
+        <Navigation>
+          <Button color="inherit" component={Link} to="/" sx={style}>home</Button>
+          <Button color="inherit" component={Link} to="/notes" sx={style}>notes</Button>
+          <Button color="inherit" component={Link} to="/create" sx={style}>new note</Button>
+        </Navigation>
+
+      <Notification notification={notification} />
 
       <Routes>
         <Route path='/notes/:id' element={
@@ -94,8 +116,7 @@ const App = () => {
           <Home />
         } />
       </Routes>
-      <Footer />
-    </div>
+    </Page>
 
 
   )
