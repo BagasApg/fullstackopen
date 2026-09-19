@@ -2,9 +2,37 @@ import { useState } from "react"
 
 import { useNavigate } from "react-router-dom"
 
+import styled from 'styled-components'
+
 import blogService from '../services/blogs'
 import loginService from '../services/login'
 
+const Input = styled.input`
+    border: none;
+    border-bottom: 2px solid gray;
+  padding: 0.75em 1em;
+margin: 1em 0;
+outline: none;
+
+&:hover {
+background-color: #eeeeee;
+}
+
+&:focus {
+    border: none;
+    border-bottom: 2px solid #1876d2;
+
+}
+  `
+
+const Button = styled.button`
+border: none;
+background-color: #1876d2;
+color: white;
+padding: 0.5em 1em;
+font-size: 1em;
+border-radius: 4px
+`
 
 const LoginForm = ({
   setUser,
@@ -41,20 +69,14 @@ const LoginForm = ({
       <h2>log in to application</h2>
       <form onSubmit={handleLogin}>
         <div>
-          <label>
-            username
-            <input type="text" name="username" value={username} onChange={({ target }) => setUsername(target.value)} />
-          </label>
+          <Input placeholder="Username" type="text" name="username" value={username} onChange={({ target }) => setUsername(target.value)} />
         </div>
         <div>
 
-          <label>
-            password
-            <input type="password" name="password" value={password} onChange={({ target }) => setPassword(target.value)} />
-          </label>
+          <Input placeholder="Password" type="password" name="password" value={password} onChange={({ target }) => setPassword(target.value)} />
         </div>
 
-        <button type="submit">login</button>
+        <Button type="submit">Login</Button>
 
       </form>
     </div>

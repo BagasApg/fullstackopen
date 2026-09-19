@@ -2,6 +2,22 @@ import { useState, useEffect, useRef } from 'react'
 
 import { BrowserRouter as Router, Routes, Route, Link, useMatch, useNavigate } from 'react-router-dom'
 
+import { Container } from '@mui/material'
+
+import styled from 'styled-components'
+
+const Page = styled.div`
+  padding: 1em;
+`
+
+const Navigation = styled.div`
+  padding: 1em;
+`
+
+const Footer = styled.div`
+  padding: 1em;
+  margin-top: 1em;
+`
 import Blog from './components/Blog'
 import Alert from './components/Alert'
 
@@ -133,9 +149,9 @@ const App = () => {
     : null
 
   return (
-    <div>
+    <Container>
 
-      <div>
+      <Navigation>
         <Link style={padding} to="/">Blogs</Link>
         {user &&
           <Link style={padding} to="/create">New blog</Link>
@@ -144,7 +160,7 @@ const App = () => {
           ? <button onClick={handleLogout}>logout</button>
           : <Link style={padding} to="/login">Log in</Link>
         }
-      </div>
+      </Navigation>
       <div>
         <Alert alert={alert}></Alert>
         <Routes>
@@ -166,7 +182,7 @@ const App = () => {
           } />
         </Routes>
       </div>
-    </div>
+    </Container>
   )
 
 }

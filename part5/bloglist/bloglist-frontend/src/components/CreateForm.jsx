@@ -1,5 +1,26 @@
 import { useState } from 'react'
 
+import styled from 'styled-components'
+
+const Input = styled.input`
+  padding: 0.75em 1em;
+margin-bottom: 1em;
+outline: none;
+
+&:hover {
+background-color: #eeeeee;
+}
+`
+
+const Button = styled.button`
+border: none;
+background-color: #1876d2;
+color: white;
+padding: 0.5em 1em;
+font-size: 1em;
+border-radius: 4px
+`
+
 const CreateForm = ({ createBlog }) => {
 
   const [title, setTitle] = useState('')
@@ -24,24 +45,15 @@ const CreateForm = ({ createBlog }) => {
       <h2>Create new</h2>
       <form onSubmit={addBlog}>
         <div>
-          <label>
-            title:
-            <input type="text" name="title" value={title} onChange={event => setTitle(event.target.value)} />
-          </label>
+          <Input placeholder="Title" type="text" name="title" value={title} onChange={event => setTitle(event.target.value)} />
         </div>
         <div>
-          <label>
-            author:
-            <input type="text" name="author" value={author} onChange={event => setAuthor(event.target.value)} />
-          </label>
+          <Input placeholder="Author" type="text" name="author" value={author} onChange={event => setAuthor(event.target.value)} />
         </div>
         <div>
-          <label>
-            url:
-            <input type="text" name="url" value={url} onChange={event => setUrl(event.target.value)} />
-          </label>
+          <Input placeholder="URL" type="text" name="url" value={url} onChange={event => setUrl(event.target.value)} />
         </div>
-        <button type="submit">create</button>
+        <Button type="submit">Create</Button>
       </form>
     </div>
   )
