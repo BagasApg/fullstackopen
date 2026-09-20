@@ -1,3 +1,4 @@
+import { Alert as MuiAlert } from '@mui/material'
 
 const Alert = ({ alert }) => {
   if (alert === null || alert.message === null) {
@@ -6,9 +7,10 @@ const Alert = ({ alert }) => {
   console.log(alert)
 
   return (
-    <div className={alert.type}>
-      {alert.message}
-    </div>
+    <MuiAlert severity={alert.type}>{alert.message}</MuiAlert>
+    // <div severity={alert.type}>
+    //   {alert.message}
+    // </div>
   )
 }
 
