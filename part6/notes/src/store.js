@@ -1,23 +1,8 @@
 import { create } from 'zustand'
 
-const initialNotes = [
-  {
-    id: 1,
-    content: 'Zustand is less complex than Redux',
-    important: true,
-  }, {
-    id: 2,
-    content: 'React app benefits from custom hooks',
-    important: false,
-  }, {
-    id: 3,
-    content: 'Remember to sleep well',
-    important: true,
-  }
-]
 
 const useNoteStore = create(set => ({
-  notes: initialNotes,
+  notes: [],
   filter: 'all',
   actions: {
     add: note => set(
@@ -30,7 +15,8 @@ const useNoteStore = create(set => ({
         )
       })
     ),
-    setFilter: value => set(() => ({ filter: value }))
+    setFilter: value => set(() => ({ filter: value })),
+    initialize: notes => set(() => ({ notes }))
   }
 }))
 

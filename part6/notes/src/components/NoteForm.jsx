@@ -1,15 +1,16 @@
 import { useNoteActions } from '../store'
+import noteService from '../services/notes'
 
 const generateId = () => Number((Math.random() * 1000000).toFixed(0))
 
 const NoteForm = () => {
   const { add } = useNoteActions()
 
-  const addNote = (e) => {
+  const addNote = async (e) => {
     e.preventDefault()
     const content = e.target.note.value
-    const newNote = { id: generateId(), content, important: false }
-    console.log(newNote)
+    const newNote = await noteService.createNew(content)
+    // console.log(newNote)
     add(newNote)
     e.target.reset()
   }
