@@ -11,7 +11,8 @@ const App = () => {
   const { initialize } = useNoteActions()
 
   useEffect(() => {
-    noteService.getAll().then(notes => initialize(notes))
+    // noteService.getAll().then(notes => initialize(notes))
+    initialize()
   }, [initialize])
 
   return (

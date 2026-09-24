@@ -9,9 +9,9 @@ const NoteForm = () => {
   const addNote = async (e) => {
     e.preventDefault()
     const content = e.target.note.value
-    const newNote = await noteService.createNew(content)
+    // const newNote = await noteService.createNew(content)
     // console.log(newNote)
-    add(newNote)
+    add(content)
     e.target.reset()
   }
   return (
