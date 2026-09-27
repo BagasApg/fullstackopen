@@ -21,10 +21,8 @@ const useCounterStore = create(set => ({
   }
 }))
 
-export const useValues = () => useCounterStore(
-  useShallow((state) => ({
-    counter: state.counter,
-    changes: state.changes,
-  })),
-)
+export const useCounter = () => useCounterStore(state => state.counter)
+
 export const useCounterControls = () => useCounterStore(state => state.actions)
+
+export default useCounterStore
