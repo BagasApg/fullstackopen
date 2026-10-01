@@ -59,7 +59,7 @@ describe('counter store', () => {
   it('decrement decreases counter by 1', () => {
     useCounterStore.getState().actions.decrement()
 
-    expect(useCounterStore.getState().counter).toBe(1)
+    expect(useCounterStore.getState().counter).toBe(-1)
   })
 
   it('zero resets counter to 0', () => {
