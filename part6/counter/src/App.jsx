@@ -1,14 +1,15 @@
-import Display from "./Display"
-import Controls from './Controls'
+import Panel from './components/Panel'
+import { CounterContextProvider } from './CounterContext'
 
 const App = () => {
   return (
-    <div>
-      <Display />
-      <Controls />
 
-    </div>
+    <CounterContextProvider>
+
+      <Panel />
+    </CounterContextProvider>
   )
+
 }
 
 export default App
