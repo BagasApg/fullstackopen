@@ -1,12 +1,8 @@
-import { useContext } from "react"
-import CounterContext from "../CounterContext"
+import useCounter from "../hooks/useCounter"
 
 const Controls = () => {
-  const { counter, setCounter } = useContext(CounterContext)
+  const { increment, decrement, zero } = useCounter()
 
-  const increment = () => setCounter(counter + 1)
-  const decrement = () => setCounter(counter - 1)
-  const zero = () => setCounter(0)
 
   return (
     <div>
