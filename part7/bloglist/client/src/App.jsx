@@ -193,6 +193,7 @@ const App = () => {
             <Route path="/create" element={
               <CreateForm createBlog={handleBlogCreate} />
             } />
+            <Route path="*" element={<h2>404 - not found :/</h2>} />
           </Routes>
         </div>
 
