@@ -30,6 +30,7 @@ import LoginForm from './components/LoginForm'
 import CreateForm from './components/CreateForm'
 
 import './style.css'
+import ErrorBoundary from './components/ErrorHandling'
 
 const App = () => {
   const [blogs, setBlogs] = useState([])
@@ -152,6 +153,7 @@ const App = () => {
   return (
     <Container>
 
+
       <AppBar position="static">
         <Toolbar>
           <Typography variant='h6' component='div' sx={{ flexGrow: 1 }}>Blog App</Typography>
@@ -170,27 +172,32 @@ const App = () => {
           }
         </Toolbar>
       </AppBar>
-      <div style={{ paddingTop: '1.5em' }}>
-        <Alert alert={alert}></Alert>
-        <Routes>
-          <Route path="/blogs/:id" element={
-            <Blog user={user} handleLike={() => handleLike(blog)} handleRemove={() => handleRemove(blog)} blog={blog} />
-          } />
-          <Route path="/" element={
-            <BlogList user={user} blogs={blogs} />
-          } />
-          <Route path="/login" element={
 
-            <LoginForm
-              setUser={setUser}
-              callAlert={callAlert}
-            />
-          } />
-          <Route path="/create" element={
-            <CreateForm createBlog={handleBlogCreate} />
-          } />
-        </Routes>
-      </div>
+      <ErrorBoundary>
+        <div style={{ paddingTop: '1.5em' }}>
+          <Alert alert={alert}></Alert>
+          <Routes>
+            <Route path="/blogs/:id" element={
+              <Blog user={user} handleLike={() => handleLike(blog)} handleRemove={() => handleRemove(blog)} blog={blog} />
+            } />
+            <Route path="/" element={
+              <BlogList user={user} blogs={blogs} />
+            } />
+            <Route path="/login" element={
+
+              <LoginForm
+                setUser={setUser}
+                callAlert={callAlert}
+              />
+            } />
+            <Route path="/create" element={
+              <CreateForm createBlog={handleBlogCreate} />
+            } />
+          </Routes>
+        </div>
+
+      </ErrorBoundary>
+
     </Container>
   )
 

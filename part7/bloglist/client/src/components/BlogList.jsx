@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 
 const BlogList = ({ blogs }) => {
+  throw new Error('yahu')
   return (
     <div>
 
