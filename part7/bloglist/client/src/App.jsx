@@ -32,12 +32,14 @@ import CreateForm from './components/CreateForm'
 import './style.css'
 import ErrorBoundary from './components/ErrorHandling'
 
+import { useNotification } from './NotificationContext'
+
 const App = () => {
   const [blogs, setBlogs] = useState([])
 
   const [user, setUser] = useState(null)
 
-  const [alert, setAlert] = useState(null)
+  const { handleCallAlert } = useNotification()
 
   const noteFormRef = useRef()
 
@@ -61,16 +63,6 @@ const App = () => {
   }, [])
 
 
-  const callAlert = (type, message, timeout) => {
-    setAlert({
-      type,
-      message
-    })
-    setTimeout(() => {
-      setAlert(null)
-      console.log('don')
-    }, timeout)
-  }
 
 
   const handleLogout = () => {
@@ -124,7 +116,8 @@ const App = () => {
 
     navigate('/')
 
-    callAlert('success', `Blog with title of '${title}' by ${author} added!`, 5000)
+    handleCallAlert('success', `Blog with title of '${title}' by ${author} added!`, 5000)
+
 
   }
 
@@ -175,7 +168,7 @@ const App = () => {
 
       <ErrorBoundary>
         <div style={{ paddingTop: '1.5em' }}>
-          <Alert alert={alert}></Alert>
+          <Alert />
           <Routes>
             <Route path="/blogs/:id" element={
               <Blog user={user} handleLike={() => handleLike(blog)} handleRemove={() => handleRemove(blog)} blog={blog} />
@@ -187,7 +180,6 @@ const App = () => {
 
               <LoginForm
                 setUser={setUser}
-                callAlert={callAlert}
               />
             } />
             <Route path="/create" element={

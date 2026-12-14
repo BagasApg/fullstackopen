@@ -1,16 +1,20 @@
 import { Alert as MuiAlert } from '@mui/material'
 
-const Alert = ({ alert }) => {
+import { useNotification } from '../NotificationContext'
+
+const Alert = () => {
+
+  const { state } = useNotification()
+
+  const alert = state
+
   if (alert === null || alert.message === null) {
     return null
   }
   console.log(alert)
 
   return (
-    <MuiAlert severity={alert.type}>{alert.message}</MuiAlert>
-    // <div severity={alert.type}>
-    //   {alert.message}
-    // </div>
+    <MuiAlert severity={alert.severity}>{alert.message}</MuiAlert>
   )
 }
 

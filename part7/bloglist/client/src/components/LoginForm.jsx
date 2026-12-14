@@ -7,6 +7,8 @@ import styled from 'styled-components'
 import blogService from '../services/blogs'
 import loginService from '../services/login'
 
+import { useNotification } from '../NotificationContext.jsx'
+
 const Input = styled.input`
     border: none;
     border-bottom: 2px solid gray;
@@ -35,11 +37,12 @@ border-radius: 4px
 `
 
 const LoginForm = ({
-  setUser,
-  callAlert
+  setUser
 }) => {
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
+
+  const { handleCallAlert } = useNotification()
 
   const navigate = useNavigate()
 
@@ -60,7 +63,7 @@ const LoginForm = ({
 
       console.log('logged!')
     } catch {
-      callAlert('danger', 'wrong username or password', 5000)
+      handleCallAlert('danger', 'wrong username or password', 5000)
     }
   }
 
