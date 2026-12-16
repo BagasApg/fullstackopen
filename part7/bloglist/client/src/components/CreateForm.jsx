@@ -1,6 +1,10 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 
 import styled from 'styled-components'
+
+import { useBlogs } from '../hooks/useBlogs'
+import { useNotification } from '../NotificationContext'
 
 const Input = styled.input`
   padding: 0.75em 1em;
@@ -21,18 +25,32 @@ font-size: 1em;
 border-radius: 4px
 `
 
-const CreateForm = ({ createBlog }) => {
+const CreateForm = () => {
 
   const [title, setTitle] = useState('')
   const [author, setAuthor] = useState('')
   const [url, setUrl] = useState('')
 
-  const addBlog = (event) => {
-    event.preventDefault()
+  const { addBlog } = useBlogs()
 
-    createBlog({
-      title, author, url
-    })
+  const { handleCallAlert } = useNotification()
+
+  const navigate = useNavigate()
+
+  const handleAddBlog = (event) => {
+    event.preventDefault()
+    console.log('masuk!')
+    const newBlog = {
+      title,
+      author,
+      url
+    }
+
+    addBlog(newBlog)
+
+    navigate('/')
+
+    handleCallAlert('success', `Blog with title of '${title}' by ${author} added!`, 5000)
 
     setTitle('')
     setAuthor('')
@@ -43,7 +61,7 @@ const CreateForm = ({ createBlog }) => {
   return (
     <div>
       <h2>Create new</h2>
-      <form onSubmit={addBlog}>
+      <form onSubmit={handleAddBlog}>
         <div>
           <Input placeholder="Title" type="text" name="title" value={title} onChange={event => setTitle(event.target.value)} />
         </div>

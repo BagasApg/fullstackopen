@@ -1,7 +1,13 @@
 import { Link } from 'react-router-dom'
 
-const BlogList = ({ blogs }) => {
-  // throw new Error('yahu')
+import { useBlogs } from '../hooks/useBlogs'
+
+const BlogList = () => {
+
+  const { blogs, isPending } = useBlogs()
+
+  if (isPending) return null
+
   return (
     <div>
 

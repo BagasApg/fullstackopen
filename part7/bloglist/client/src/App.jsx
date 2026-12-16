@@ -32,24 +32,18 @@ import CreateForm from './components/CreateForm'
 import './style.css'
 import ErrorBoundary from './components/ErrorHandling'
 
-import { useNotification } from './NotificationContext'
+import { useBlogs } from './hooks/useBlogs'
 
 const App = () => {
-  const [blogs, setBlogs] = useState([])
+  const { blogs } = useBlogs()
 
   const [user, setUser] = useState(null)
 
-  const { handleCallAlert } = useNotification()
 
   const noteFormRef = useRef()
 
   const navigate = useNavigate()
 
-  useEffect(() => {
-    blogService.getAll().then(blogs =>
-      setBlogs(blogs)
-    )
-  }, [])
 
   useEffect(() => {
     const loggedUserJSON = window.localStorage.getItem('loggedBlogAppUser')
@@ -96,29 +90,7 @@ const App = () => {
 
     returnedBlog.user = user
 
-    setBlogs(blogs.map(blog => blog.id === id ? returnedBlog : blog))
-  }
-
-  const handleBlogCreate = async ({ title, author, url }) => {
-
-    const newBlog = {
-      title,
-      author,
-      url
-    }
-
-    let returnedBlog = await blogService
-      .create(newBlog)
-
-    returnedBlog.user = user
-
-    setBlogs(blogs.concat(returnedBlog))
-
-    navigate('/')
-
-    handleCallAlert('success', `Blog with title of '${title}' by ${author} added!`, 5000)
-
-
+    // setBlogs(blogs.map(blog => blog.id === id ? returnedBlog : blog))
   }
 
   const handleRemove = async (blog) => {
@@ -128,7 +100,7 @@ const App = () => {
       await blogService.
         remove(id)
 
-      setBlogs(blogs.filter(blog => blog.id !== id))
+      // setBlogs(blogs.filter(blog => blog.id !== id))
 
       navigate('/')
     }
@@ -174,7 +146,7 @@ const App = () => {
               <Blog user={user} handleLike={() => handleLike(blog)} handleRemove={() => handleRemove(blog)} blog={blog} />
             } />
             <Route path="/" element={
-              <BlogList user={user} blogs={blogs} />
+              <BlogList user={user} />
             } />
             <Route path="/login" element={
 
@@ -183,7 +155,7 @@ const App = () => {
               />
             } />
             <Route path="/create" element={
-              <CreateForm createBlog={handleBlogCreate} />
+              <CreateForm />
             } />
             <Route path="*" element={<h2>404 - not found :/</h2>} />
           </Routes>

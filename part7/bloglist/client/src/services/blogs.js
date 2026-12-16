@@ -7,16 +7,16 @@ const api = axios.create({
 
 let token = null
 
-const setToken = newToken => {
+export const setToken = newToken => {
   token = `Bearer ${newToken}`
 }
 
-const getAll = () => {
+export const getAll = () => {
   const request = api.get(baseUrl)
   return request.then(response => response.data)
 }
 
-const create = async newBlog => {
+export const create = async newBlog => {
   const config = {
     headers: { Authorization: token }
   }
@@ -25,13 +25,13 @@ const create = async newBlog => {
   return response.data
 }
 
-const update = async (id, updatedBlog) => {
+export const update = async (id, updatedBlog) => {
   const response = await api.put(`${baseUrl}/${id}`, updatedBlog)
 
   return response.data
 }
 
-const remove = async (id) => {
+export const remove = async (id) => {
   const config = {
     headers: { Authorization: token }
   }
