@@ -8,6 +8,7 @@ import blogService from '../services/blogs'
 import loginService from '../services/login'
 
 import { useNotification } from '../NotificationContext.jsx'
+import { useAuth } from '../AuthContext.jsx'
 
 const Input = styled.input`
     border: none;
@@ -36,12 +37,11 @@ font-size: 1em;
 border-radius: 4px
 `
 
-const LoginForm = ({
-  setUser
-}) => {
+const LoginForm = () => {
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
 
+  const { login } = useAuth()
   const { handleCallAlert } = useNotification()
 
   const navigate = useNavigate()
@@ -49,13 +49,8 @@ const LoginForm = ({
   const handleLogin = async (event) => {
     event.preventDefault()
     try {
-      const user = await loginService.login({ username, password })
+      await login({ username, password })
 
-      window.localStorage.setItem(
-        'loggedBlogAppUser', JSON.stringify(user)
-      )
-      blogService.setToken(user.token)
-      setUser(user)
       setUsername('')
       setPassword('')
 
@@ -63,7 +58,8 @@ const LoginForm = ({
 
       console.log('logged!')
     } catch {
-      handleCallAlert('danger', 'wrong username or password', 5000)
+      setPassword('')
+      handleCallAlert('error', 'wrong username or password', 5000)
     }
   }
 

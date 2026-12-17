@@ -34,38 +34,21 @@ import ErrorBoundary from './components/ErrorHandling'
 
 import { useBlogs } from './hooks/useBlogs'
 
+import { useAuth } from './AuthContext'
+
 const App = () => {
   const { blogs } = useBlogs()
 
-  const [user, setUser] = useState(null)
-
+  const { user, logout } = useAuth()
 
   const noteFormRef = useRef()
 
   const navigate = useNavigate()
 
-
-  useEffect(() => {
-    const loggedUserJSON = window.localStorage.getItem('loggedBlogAppUser')
-
-    if (loggedUserJSON) {
-      const user = JSON.parse(loggedUserJSON)
-
-      setUser(user)
-      blogService.setToken(user.token)
-    }
-  }, [])
-
-
-
-
   const handleLogout = () => {
-    event.preventDefault()
-
     try {
-      window.localStorage.removeItem('loggedBlogAppUser')
 
-      setUser(null)
+      logout()
 
       navigate('/')
 
@@ -119,9 +102,7 @@ const App = () => {
             } />
             <Route path="/login" element={
 
-              <LoginForm
-                setUser={setUser}
-              />
+              <LoginForm />
             } />
             <Route path="/create" element={
               <CreateForm />
