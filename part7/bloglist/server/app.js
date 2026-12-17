@@ -16,7 +16,11 @@ const dns = require('node:dns')
 dns.setServers(['1.1.1.1', '8.8.8.8'])
 //
 
-mongoose.connect(config.MONGODB_URI, { family: 4, serverSelectionTimeoutMS: 120000 })
+mongoose.connect(config.MONGODB_URI, {
+  family: 4,
+  // bufferTimeoutMS: 120000,
+  serverSelectionTimeoutMS: 5000
+})
   .then(() => {
     console.log('connected to mongodb')
   })

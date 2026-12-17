@@ -6,24 +6,42 @@ import {
   Button
 } from '@mui/material'
 
-import { useParams } from "react-router-dom"
+import {
+  useParams,
+  useNavigate
+} from "react-router-dom"
 
-const Blog = ({ blog, user = null, handleLike, handleRemove }) => {
+import { useBlogs } from '../hooks/useBlogs'
+
+const Blog = ({ blog, user = null }) => {
 
   const id = useParams().id
-  console.log(blog, id)
+
+  const { addLike, removeBlog } = useBlogs()
+
+  const navigate = useNavigate()
 
   if (!blog) {
     return null
   }
 
+  console.log(blog, id)
 
-  const blogStyle = {
-    paddingTop: 10,
-    paddingLeft: 2,
-    border: 'solid',
-    borderWidth: 1,
-    marginBottom: 5
+  const handleAddLike = event => {
+    event.preventDefault()
+
+    console.log('liking!', blog)
+    addLike(blog)
+
+  }
+
+  const handleRemoveBlog = async () => {
+    const { title, author } = blog
+    if (window.confirm(`Remove ${title} by ${author} ?`)) {
+      removeBlog(blog)
+
+      navigate('/')
+    }
   }
 
   return (
@@ -47,11 +65,11 @@ const Blog = ({ blog, user = null, handleLike, handleRemove }) => {
         <Typography gutterBottom>
           likes {blog.likes}
           {user &&
-            <Button sx={{ marginLeft: 2 }} size='small' variant='outlined' onClick={handleLike}>Like</Button>
+            <Button sx={{ marginLeft: 2 }} size='small' variant='outlined' onClick={handleAddLike}>Like</Button>
           }
         </Typography>
         {(user && user.username) === blog.user.username &&
-          <Button variant='contained' color='error' size='small' onClick={handleRemove}>Remove</Button>
+          <Button variant='contained' color='error' size='small' onClick={handleRemoveBlog}>Remove</Button>
         }
       </CardContent>
     </Card>

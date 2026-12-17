@@ -2,7 +2,7 @@ import axios from 'axios'
 const baseUrl = '/api/blogs'
 
 const api = axios.create({
-  timeout: 60000
+  // timeout: 60000
 })
 
 let token = null
@@ -25,8 +25,12 @@ export const create = async newBlog => {
   return response.data
 }
 
-export const update = async (id, updatedBlog) => {
-  const response = await api.put(`${baseUrl}/${id}`, updatedBlog)
+export const update = async (updatedBlog) => {
+  const config = {
+    headers: { Authorization: token }
+  }
+  console.log(token)
+  const response = await api.put(`${baseUrl}/${updatedBlog.id}`, updatedBlog, config)
 
   return response.data
 }
