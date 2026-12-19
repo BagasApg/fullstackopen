@@ -7,7 +7,7 @@ const BlogList = () => {
   const { blogs, isPending } = useBlogs()
 
   if (isPending) return null
-  console.log(blogs)
+
   return (
     <div>
 

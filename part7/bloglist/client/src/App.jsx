@@ -28,6 +28,7 @@ import loginService from './services/login'
 import BlogList from './components/BlogList'
 import LoginForm from './components/LoginForm'
 import CreateForm from './components/CreateForm'
+import UserList from './components/UserList'
 
 import './style.css'
 import ErrorBoundary from './components/ErrorHandling'
@@ -106,6 +107,9 @@ const App = () => {
             } />
             <Route path="/create" element={
               <CreateForm />
+            } />
+            <Route path="/users" element={
+              <UserList />
             } />
             <Route path="*" element={<h2>404 - not found :/</h2>} />
           </Routes>
