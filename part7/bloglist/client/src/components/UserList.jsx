@@ -1,12 +1,14 @@
 import { useUsers } from '../hooks/useUsers'
 
+import { Link } from 'react-router-dom'
 import { Table, TableHead, TableBody, TableRow, TableCell } from '@mui/material'
 
 const UserList = () => {
 
   const { users, isPending } = useUsers()
+
   if (isPending) return null
-  console.log(users)
+
   return (
     <>
       <h2>Users</h2>
@@ -21,7 +23,7 @@ const UserList = () => {
         <TableBody>
           {(users.map(user => (
             <TableRow key={user.id}>
-              <TableCell>{user.name}</TableCell>
+              <TableCell><Link to={`/users/${user.id}`}>{user.name}</Link></TableCell>
               <TableCell>{user.username}</TableCell>
               <TableCell>{user.blogs.length}</TableCell>
             </TableRow>

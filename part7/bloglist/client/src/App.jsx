@@ -20,6 +20,7 @@ const Footer = styled.div`
   margin-top: 1em;
 `
 import Blog from './components/Blog'
+import User from './components/User'
 import Alert from './components/Alert'
 
 import blogService from './services/blogs'
@@ -78,6 +79,9 @@ const App = () => {
           <Button color="inherit" component={Link} to="/">
             Blogs
           </Button>
+          <Button color="inherit" component={Link} to="/users">
+            Users
+          </Button>
           {user &&
             <Button color="inherit" component={Link} to="/create">
               New blog
@@ -107,6 +111,9 @@ const App = () => {
             } />
             <Route path="/create" element={
               <CreateForm />
+            } />
+            <Route path='/users/:id' element={
+              <User />
             } />
             <Route path="/users" element={
               <UserList />
