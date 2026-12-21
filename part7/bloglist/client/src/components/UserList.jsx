@@ -1,7 +1,7 @@
 import { useUsers } from '../hooks/useUsers'
 
 import { Link } from 'react-router-dom'
-import { Table, TableHead, TableBody, TableRow, TableCell } from '@mui/material'
+import { Table, TableHead, TableBody, TableRow, TableCell, Typography } from '@mui/material'
 
 const UserList = () => {
 
@@ -11,7 +11,7 @@ const UserList = () => {
 
   return (
     <>
-      <h2>Users</h2>
+      <Typography variant='h5' sx={{ fontWeight: 600 }}>Users</Typography>
       <Table>
         <TableHead>
           <TableRow>

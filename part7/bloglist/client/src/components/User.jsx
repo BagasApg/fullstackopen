@@ -1,5 +1,6 @@
 import {
-  Button
+  Button,
+  Typography
 } from '@mui/material'
 
 import {
@@ -29,8 +30,8 @@ const User = () => {
 
   return (
     <>
-      <h2>{user.name}</h2>
-      <h4>Added blogs:</h4>
+      <Typography variant='h5' gutterBottom sx={{ fontWeight: 600 }}>{user.name}</Typography>
+      <Typography variant='subtitle1' >Added blogs:</Typography>
       <ul>
         {user.blogs.map(blog => (
           <li key={blog.id}>{blog.title}</li>
