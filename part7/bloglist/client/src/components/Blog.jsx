@@ -1,13 +1,15 @@
+import { useState } from 'react'
 import {
   Card,
   CardContent,
   Typography,
   Link,
-  Button
+  Button,
+  TextField,
+  Stack
 } from '@mui/material'
 
 import {
-  useParams,
   useNavigate
 } from "react-router-dom"
 
@@ -15,9 +17,9 @@ import { useBlogs } from '../hooks/useBlogs'
 
 const Blog = ({ blog, user = null }) => {
 
-  const id = useParams().id
+  const [comment, setComment] = useState('')
 
-  const { addLike, removeBlog } = useBlogs()
+  const { addLike, removeBlog, addComment } = useBlogs()
 
   const navigate = useNavigate()
 
@@ -40,6 +42,12 @@ const Blog = ({ blog, user = null }) => {
 
       navigate('/')
     }
+  }
+
+  const handleAddComment = async () => {
+    addComment({ id: blog.id, comment })
+
+    setComment('')
   }
 
   return (
@@ -67,12 +75,19 @@ const Blog = ({ blog, user = null }) => {
           }
         </Typography>
         <Typography gutterBottom sx={{ mt: 2, fontWeight: 600 }}>Comments</Typography>
+
+        <Stack direction="row" spacing={1}>
+          <TextField id="outlined-basic" label="Pour your thoughts..." variant="outlined" hiddenLabel size='small' value={comment} onChange={({ target }) => setComment(target.value)} />
+          <Button variant="contained" onClick={handleAddComment}>Post</Button>
+
+        </Stack>
+
         {blog.comments.length === 0 ?
           <Typography gutterBottom variant='subtitle1'>No comment yet. Be the first!</Typography>
           :
           <ul>
-            {blog.comments.map(comment => (
-              <li>{comment}</li>
+            {blog.comments.map((comment, index) => (
+              <li key={index}>{comment}</li>
             ))}
           </ul>
         }

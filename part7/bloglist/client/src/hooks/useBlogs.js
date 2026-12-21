@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { getAll, create, update, remove } from '../services/blogs'
+import { getAll, create, update, remove, addComment as addCommentService } from '../services/blogs'
 
 export const useBlogs = () => {
   const queryClient = useQueryClient()
@@ -34,12 +34,20 @@ export const useBlogs = () => {
     }
   })
 
+  const addCommentMutation = useMutation({
+    mutationFn: addCommentService,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['blogs'] })
+    }
+  })
+
   return {
     blogs: result.data,
     isPending: result.isPending,
     addBlog: content => newBlogMutation.mutate({ ...content, likes: 0 }),
     addLike: blog => updateBlogMutation.mutate({ ...blog, user: blog.user.id, likes: blog.likes + 1 }),
-    removeBlog: blog => removeBlogMutation.mutate(blog.id)
+    removeBlog: blog => removeBlogMutation.mutate(blog.id),
+    addComment: ({ id, comment }) => addCommentMutation.mutate({ id, comment })
   }
 
 }

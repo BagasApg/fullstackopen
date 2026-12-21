@@ -29,7 +29,7 @@ export const update = async (updatedBlog) => {
   const config = {
     headers: { Authorization: token }
   }
-  console.log(token)
+  // console.log(token)
   const response = await api.put(`${baseUrl}/${updatedBlog.id}`, updatedBlog, config)
 
   return response.data
@@ -45,7 +45,14 @@ export const remove = async (id) => {
   return response.data
 }
 
+export const addComment = async (updatedBlog) => {
+  const response = await api.post(`${baseUrl}/${updatedBlog.id}/comments`, updatedBlog)
+
+  console.log(response)
+}
+
 export default {
   setToken,
-  getAll, create, update, remove
+  getAll, create, update, remove,
+  addComment
 }
