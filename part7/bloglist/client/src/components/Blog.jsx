@@ -25,8 +25,6 @@ const Blog = ({ blog, user = null }) => {
     return null
   }
 
-  console.log(blog, id)
-
   const handleAddLike = event => {
     event.preventDefault()
 
@@ -68,6 +66,16 @@ const Blog = ({ blog, user = null }) => {
             <Button sx={{ marginLeft: 2 }} size='small' variant='outlined' onClick={handleAddLike}>Like</Button>
           }
         </Typography>
+        <Typography gutterBottom sx={{ mt: 2, fontWeight: 600 }}>Comments</Typography>
+        {blog.comments.length === 0 ?
+          <Typography gutterBottom variant='subtitle1'>No comment yet. Be the first!</Typography>
+          :
+          <ul>
+            {blog.comments.map(comment => (
+              <li>{comment}</li>
+            ))}
+          </ul>
+        }
         {(user && user.username) === blog.user.username &&
           <Button variant='contained' color='error' size='small' onClick={handleRemoveBlog}>Remove</Button>
         }
