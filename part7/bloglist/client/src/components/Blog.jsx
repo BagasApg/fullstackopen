@@ -77,8 +77,8 @@ const Blog = ({ blog, user = null }) => {
         <Typography gutterBottom sx={{ mt: 2, fontWeight: 600 }}>Comments</Typography>
 
         <Stack direction="row" spacing={1}>
-          <TextField id="outlined-basic" label="Pour your thoughts..." variant="outlined" hiddenLabel size='small' value={comment} onChange={({ target }) => setComment(target.value)} />
-          <Button variant="contained" onClick={handleAddComment}>Post</Button>
+          <TextField id="outlined-basic" label="add a comment" variant="outlined" hiddenLabel size='small' value={comment} onChange={({ target }) => setComment(target.value)} />
+          <Button variant="contained" onClick={handleAddComment}>add comment</Button>
 
         </Stack>
 

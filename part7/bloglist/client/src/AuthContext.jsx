@@ -2,6 +2,7 @@ import { createContext, useContext, useReducer } from 'react'
 
 import blogService from './services/blogs.js'
 import loginService from './services/login.js'
+import persistentUserService from './services/persistentUser.js'
 
 const AuthContext = createContext()
 
@@ -29,10 +30,10 @@ const reducer = (state, action) => {
 
 const init = () => {
 
-  const loggedUserJSON = window.localStorage.getItem('loggedBlogAppUser')
+  const loggedUserJSON = persistentUserService.getUser()
 
   if (loggedUserJSON) {
-    const user = JSON.parse(loggedUserJSON)
+    const user = loggedUserJSON
 
     blogService.setToken(user.token)
 
@@ -46,9 +47,7 @@ export const AuthContextProvider = props => {
   const login = async creds => {
     const user = await loginService.login(creds)
 
-    window.localStorage.setItem(
-      'loggedBlogAppUser', JSON.stringify(user)
-    )
+    persistentUserService.saveUser(user)
 
     blogService.setToken(user.token)
 
@@ -57,7 +56,7 @@ export const AuthContextProvider = props => {
   }
 
   const logout = () => {
-    window.localStorage.removeItem('loggedBlogAppUser')
+    persistentUserService.removeUser()
 
     dispatch({ type: 'logout' })
   }

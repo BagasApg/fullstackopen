@@ -77,20 +77,20 @@ const App = () => {
         <Toolbar>
           <Typography variant='h6' component='div' sx={{ flexGrow: 1 }}>Blog App</Typography>
           <Button color="inherit" component={Link} to="/">
-            Blogs
+            blogs
           </Button>
           <Button color="inherit" component={Link} to="/users">
-            Users
+            users
           </Button>
           {user &&
             <Button color="inherit" component={Link} to="/create">
-              New blog
+              new blog
             </Button>
           }
           {user
             ?
-            <Button color="inherit" onClick={handleLogout}>Log out</Button>
-            : <Button color="inherit" component={Link} to="/login">Log in</Button>
+            <Button color="inherit" onClick={handleLogout}>logout</Button>
+            : <Button color="inherit" component={Link} to="/login">login</Button>
           }
         </Toolbar>
       </AppBar>
@@ -118,7 +118,7 @@ const App = () => {
             <Route path="/users" element={
               <UserList />
             } />
-            <Route path="*" element={<h2>404 - not found :/</h2>} />
+            <Route path="*" element={<h2>404 - page not found :/</h2>} />
           </Routes>
         </div>
 
